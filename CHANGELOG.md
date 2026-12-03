@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - The job scraper covers a wider range of student roles and sorts them into finer categories.
+- The nightly re-sort uses the same categories as the scraper.
 
 ## [0.4.0] - 2026-11-27
 
