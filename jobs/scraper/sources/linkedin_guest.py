@@ -33,6 +33,9 @@ QUERIES = [
     "hardware engineer intern",
     "machine learning intern",
     "data analyst placement",
+    # accessibility work rarely carries an engineering title, so it gets its own passes
+    "accessibility intern",
+    "digital accessibility graduate",
 ]
 
 _LINK_RE = re.compile(r'base-card__full-link[^>]*href="([^"]+)"')

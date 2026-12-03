@@ -65,7 +65,7 @@ _TECH_OR_ENGINEERING_RE = re.compile(
     r"front-end|full stack|full-stack|fullstack|soc|verification|validation|nand|dram|memory|reliability|"
     r"technical|gpu|cpu|compiler|compilers|kernel|linux|database|databases|sql|python|java|"
     r"research engineer|research scientist|communications engineer|communications engineering|quantum|"
-    r"solutions architect|software architect|cloud architect)\b",
+    r"solutions architect|software architect|cloud architect|accessibility|assistive technology|inclusive design|wcag)\b",
     re.IGNORECASE,
 )
 
@@ -209,10 +209,13 @@ def _has(pattern: str, text: str) -> bool:
 
 
 def detect_category(company: str, role: str) -> str:
-    """The dashboard category for a role: the employer first for FAANG+ and the trading firms,
-    then the role's own words, most specific first. Whole words only throughout."""
+    """The dashboard category for a role: accessibility work first, then the employer for FAANG+ and
+    the trading firms, then the role's own words, most specific first. Whole words only throughout."""
     c = (company or "").lower()
     r = (role or "").lower()
+    # accessibility roles are rare and easy to miss, so they keep their own group whoever the employer is
+    if _has(r"accessibility|a11y|assistive technology|inclusive design|wcag", r):
+        return "Accessibility"
     if any(f in c for f in _FAANG):
         return "FAANG+"
     if any(q in c for q in _QUANT_COMPANIES) or _has(r"quant|quants|quantitative|algorithmic trading|trader|trading|market making|derivatives", r):

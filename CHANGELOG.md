@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- The job scraper searches for accessibility roles: two LinkedIn passes ("accessibility intern" and "digital accessibility graduate") and one Adzuna pass ("accessibility internship"). Titles naming accessibility, assistive technology, inclusive design or WCAG now count as technical, so a plain "Accessibility Intern" is kept.
+- An Accessibility category. A role naming accessibility, assistive technology, inclusive design or WCAG goes there whoever the employer is, ahead of FAANG+.
+
 ## [0.4.0] - 2026-11-27
 
 ### Changed

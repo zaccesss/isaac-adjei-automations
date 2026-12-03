@@ -124,3 +124,16 @@ def test_categories_follow_the_role():
     assert detect_category("Amazon", "Security Specialist Intern, Data Centre Security") == "FAANG+"
     assert detect_category("Acme", "Security Specialist Intern, Data Centre Security") == "Cyber Security"
     assert detect_category("Muller", "IT Intern (Infrastructure)") == "IT"
+
+
+def test_accessibility_student_roles_are_kept():
+    assert is_relevant("Accessibility Intern", "GDS")
+    assert is_relevant("Inclusive Design Placement", "Nomensa")
+    assert is_relevant("Assistive Technology Graduate", "AbilityNet")
+    assert not is_relevant("Accessibility Specialist", "GDS")
+
+
+def test_accessibility_roles_get_their_own_category():
+    assert detect_category("Apple", "Web Accessibility Engineer Intern") == "Accessibility"
+    assert detect_category("GDS", "Inclusive Design Placement") == "Accessibility"
+    assert detect_category("Apple", "Software Engineering Intern") == "FAANG+"

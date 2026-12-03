@@ -40,6 +40,7 @@ def scrape_adzuna(ctx) -> int:
         {"what": "devops internship", "where": "UK"},
         {"what": "cyber security intern", "where": "UK"},
         {"what": "quant developer internship", "where": "UK"},
+        {"what": "accessibility internship", "where": "UK"},
         {"what": "software intern", "where": "London"},
         {"what": "technology internship", "where": "London"},
         {"what": "engineering internship", "where": "London"},
