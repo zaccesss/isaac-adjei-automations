@@ -170,10 +170,10 @@ def ai_categorise(batch: list[tuple]) -> dict:
     lines = "\n".join(f"{i}. {role} | {company}" for i, role, company in batch)
     prompt = (
         "Categorise each job below into exactly one of these tabs:\n"
-        '["AI and Machine Learning","Cyber Security","Data Science","DevOps and Infrastructure",'
+        '["Accessibility","AI and Machine Learning","Cyber Security","Data Science","DevOps and Infrastructure",'
         '"Embedded","FAANG+","Hardware","IT","Quant Developer","Software Engineering","Startups",'
         '"Tech Consulting"]\n'
-        "Embedded for firmware/FPGA/RTOS/robotics roles, Hardware for circuit/electronics/PCB/chip design, Quant "
+        "Accessibility for accessibility, assistive technology or inclusive design roles, Embedded for firmware/FPGA/RTOS/robotics roles, Hardware for circuit/electronics/PCB/chip design, Quant "
         "Developer for trading or quant roles, Startups for clearly early-stage startup roles, FAANG+ "
         "only for Google/Meta/Amazon/Apple/Microsoft/Netflix/OpenAI/Anthropic/DeepMind.\n"
         'Reply with JSON {"results": [{"i": <number>, "category": <tab>}, ...]} covering every job.\n\n'

@@ -20,7 +20,7 @@ from . import config
 
 # the exact category tabs the dashboard groups by - the model must pick one of these or null.
 AI_CATEGORIES = {
-    "AI and Machine Learning", "Cyber Security", "Data Science", "DevOps and Infrastructure",
+    "Accessibility", "AI and Machine Learning", "Cyber Security", "Data Science", "DevOps and Infrastructure",
     "Embedded", "FAANG+", "Hardware", "IT", "Quant Developer", "Software Engineering",
     "Startups", "Tech Consulting",
 }
@@ -82,14 +82,14 @@ def _build_ai_prompt(snippet: str, title: str, company: str) -> str:
     return (
         "From the job advert below, extract these facts and reply with a JSON object using exactly "
         "these keys. Use null whenever the advert does not state a value - never guess.\n"
-        '{"category": one of ["AI and Machine Learning","Cyber Security","Data Science",'
+        '{"category": one of ["Accessibility","AI and Machine Learning","Cyber Security","Data Science",'
         '"DevOps and Infrastructure","Embedded","FAANG+","Hardware","IT","Quant Developer",'
         '"Software Engineering","Startups","Tech Consulting"], '
         '"sponsors_visa": true|false|null, "salary": string|null, '
         '"work_mode": "Remote"|"Hybrid"|"On-site"|null, "deadline": "YYYY-MM-DD"|null, '
         '"opening_date": "YYYY-MM-DD"|null, "cv_required": true|false|null, '
         '"cover_letter_required": true|false|null}\n'
-        "category is the single best-fit tab: Embedded for firmware/FPGA/RTOS/robotics, Hardware for "
+        "category is the single best-fit tab: Accessibility for accessibility, assistive technology or inclusive design roles, Embedded for firmware/FPGA/RTOS/robotics, Hardware for "
         "circuit/electronics/chip design, Quant Developer for trading or quant roles, FAANG+ only "
         "for Google/Meta/Amazon/Apple/Microsoft/Netflix/OpenAI/Anthropic/DeepMind. sponsors_visa is "
         "true only if it explicitly offers visa sponsorship, false only if it explicitly rules it "
