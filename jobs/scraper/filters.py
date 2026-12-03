@@ -134,7 +134,8 @@ def is_relevant_job(
     """
     if is_student_role(title, None):
         return False
-    if not _has_tech_keyword(title.lower()) or detect_category(company, title) == "Other Engineering":
+    # accessibility is tracked for student roles only, so full-time accessibility jobs stay out of the Jobs tab
+    if not _has_tech_keyword(title.lower()) or detect_category(company, title) in ("Other Engineering", "Accessibility"):
         return False
     if _NON_TECH_ROLE_RE.search(title):
         return False

@@ -137,3 +137,8 @@ def test_accessibility_roles_get_their_own_category():
     assert detect_category("Apple", "Web Accessibility Engineer Intern") == "Accessibility"
     assert detect_category("GDS", "Inclusive Design Placement") == "Accessibility"
     assert detect_category("Apple", "Software Engineering Intern") == "FAANG+"
+
+
+def test_full_time_accessibility_jobs_are_left_out():
+    assert not is_relevant_job("Accessibility Specialist", "GDS", "London")
+    assert not is_relevant_job("Senior Accessibility Engineer", "Apple", "London")
