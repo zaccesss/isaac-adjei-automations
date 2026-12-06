@@ -14,7 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- The fork sync no longer fails when GitHub cannot compare a very large fork with its upstream or refuses its sync call. It compares the fork's tip inside the upstream and moves the branch forward itself, never forced.
+- The fork sync no longer fails when GitHub cannot compare a very large fork with its upstream or refuses its sync call. It compares the upstream's tip with the branch inside the fork, which also works for a fork with commits of its own. It moves the branch forward itself, never forced.
 
 ## [0.4.0] - 2026-11-27
 
