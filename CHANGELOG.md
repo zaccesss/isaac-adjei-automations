@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06
+
 ### Changed
 
 - The job scraper covers a wider range of student roles and sorts them into finer categories.
