@@ -42,10 +42,18 @@ jobs:
             if [ -z "$parent" ]; then
               echo "::warning::$fork: upstream not readable, skipped"; failed=$((failed + 1)); continue
             fi
-            if ! cmp=$(gh api "repos/$parent/compare/$upstream_branch...zaccesss:$fork:$branch"); then
-              echo "::warning::$fork: compare with $parent failed"; failed=$((failed + 1)); continue
+            if cmp=$(gh api "repos/$parent/compare/$upstream_branch...zaccesss:$fork:$branch"); then
+              ahead=$(echo "$cmp" | jq -r .ahead_by); behind=$(echo "$cmp" | jq -r .behind_by)
+            else
+              # the comparison across the two repos can fail on a very large one. The fork's own tip is then
+              # compared inside the upstream, which only knows it when the fork has no commits of its own
+              head=$(gh api "repos/zaccesss/$fork/git/ref/heads/$branch" --jq .object.sha) || head=""
+              if [ -n "$head" ] && cmp=$(gh api "repos/$parent/compare/$head...$upstream_branch"); then
+                ahead=$(echo "$cmp" | jq -r .behind_by); behind=$(echo "$cmp" | jq -r .ahead_by)
+              else
+                echo "::warning::$fork: compare with $parent failed"; failed=$((failed + 1)); continue
+              fi
             fi
-            ahead=$(echo "$cmp" | jq -r .ahead_by); behind=$(echo "$cmp" | jq -r .behind_by)
             if [ "$ahead" != "0" ]; then
               echo "::warning::$fork: main has $ahead commit(s) of its own, left alone"; skipped=$((skipped + 1)); continue
             fi
@@ -53,6 +61,9 @@ jobs:
               current=$((current + 1)); continue
             fi
             if gh api -X POST "repos/zaccesss/$fork/merge-upstream" -f branch="$branch" --silent; then
+              echo "$fork: fast-forwarded $behind commit(s) from $parent"; synced=$((synced + 1))
+            # the same fast-forward made by moving the branch itself. It is never forced, so it cannot drop a commit
+            elif tip=$(gh api "repos/$parent/git/ref/heads/$upstream_branch" --jq .object.sha) && gh api -X PATCH "repos/zaccesss/$fork/git/refs/heads/$branch" -f sha="$tip" -F force=false --silent; then
               echo "$fork: fast-forwarded $behind commit(s) from $parent"; synced=$((synced + 1))
             else
               echo "::warning::$fork: fast-forward failed"; failed=$((failed + 1))

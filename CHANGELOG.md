@@ -12,6 +12,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The job scraper covers a wider range of student roles and sorts them into finer categories.
 - The nightly re-sort uses the same categories as the scraper.
 
+### Fixed
+
+- The fork sync no longer fails when GitHub cannot compare a very large fork with its upstream or refuses its sync call. It compares the fork's tip inside the upstream and moves the branch forward itself, never forced.
+
 ## [0.4.0] - 2026-11-27
 
 ### Changed
