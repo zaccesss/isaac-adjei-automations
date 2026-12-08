@@ -142,3 +142,17 @@ def test_accessibility_roles_get_their_own_category():
 def test_full_time_accessibility_jobs_are_left_out():
     assert not is_relevant_job("Accessibility Specialist", "GDS", "London")
     assert not is_relevant_job("Senior Accessibility Engineer", "Apple", "London")
+
+
+def test_gender_limited_listings_are_left_out():
+    from scraper.filters import is_gender_limited
+
+    assert is_gender_limited("Women in Technology - Women who code - Insight Programme", "HSBC")
+    assert is_gender_limited("EVOLVE [27]", "Women in Technology")
+    assert is_gender_limited("Girls in Tech Insight Day 2027")
+    assert not is_gender_limited("Software Engineering Internship 2027", "HSBC")
+    assert not is_relevant("Women in Trading & Technology Insight Programme - 2027 Software Intern", "GSA Capital", "London")
+    from scraper.filters import event_is_relevant
+
+    assert not event_is_relevant("Women in Technology Spring Week 2027", "HSBC", True)
+    assert event_is_relevant("Technology Spring Week 2027", "HSBC", True)

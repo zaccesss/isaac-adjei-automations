@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Job scraper: a role, programme or event open only to women or to another group defined by gender is no longer saved.
+
 ## [0.6.0] - 2026-12-08
 
 ### Added
