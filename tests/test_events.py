@@ -45,7 +45,9 @@ def test_a_bank_or_audit_firm_event_needs_a_technology_word():
 
 
 def test_the_title_can_name_a_related_field():
-    for title in ("Women in STEM Insight Day", "Autumn Hackathon", "Coding Taster Day", "Engineering Insight Evening",
+    # an event for one gender only is left out, however well the field fits
+    assert db.gate(event("Women in STEM Insight Day", source="Bright Network")) is not None
+    for title in ("STEM Insight Day", "Autumn Hackathon", "Coding Taster Day", "Engineering Insight Evening",
                   "Cyber Security Open Day", "Computer Science Insight Week"):
         assert db.gate(event(title, source="Bright Network")) is None, title
 

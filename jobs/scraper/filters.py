@@ -127,7 +127,7 @@ def event_is_relevant(title: str, company: str = "", tech_feed: bool = False) ->
     programmes only. A commercial or back-office word still rejects it.
     """
     t = title or ""
-    if _NON_TECH_EVENT_RE.search(t):
+    if _NON_TECH_EVENT_RE.search(t) or is_gender_limited(t, company):
         return False
     return bool(tech_feed or _has_tech_keyword(t.lower()) or _EVENT_FIELD_RE.search(t) or is_tech_employer(company))
 
@@ -162,6 +162,16 @@ def is_student_role(
     return False
 
 
+# a role, programme or event open only to women or to another group defined by gender is not one to apply for, so
+# it is left out wherever the wording is: "Women in Technology Insight Programme", "Girls in Tech day"
+_GENDER_LIMITED_RE = re.compile(r"\b(wom[ae]n|wom[ae]n's|female|females|girls|ladies|non-binary|nonbinary)\b", re.IGNORECASE)
+
+
+def is_gender_limited(title: str, company: str = "") -> bool:
+    """True when the title or the organiser's name says the listing is for one gender only."""
+    return bool(_GENDER_LIMITED_RE.search(title) or _GENDER_LIMITED_RE.search(company))
+
+
 def is_relevant_job(
     title: str,
     company: str = "",
@@ -172,7 +182,7 @@ def is_relevant_job(
     Full-time roles in the wider engineering disciplines are left out so the Jobs tab stays
     focused; student roles in them are kept under Other Engineering.
     """
-    if is_student_role(title, None):
+    if is_student_role(title, None) or is_gender_limited(title, company):
         return False
     # accessibility is tracked for student roles only, so full-time accessibility jobs stay out of the Jobs tab
     if not _has_tech_keyword(title.lower()) or detect_category(company, title) in ("Other Engineering", "Accessibility"):
@@ -195,7 +205,7 @@ def is_relevant(
     spring week goes by event_is_relevant instead, since those rarely carry a job-title word. Where it
     is decides only which tab it lands in, UK or Abroad, so the final gate in insert_job settles location.
     """
-    if not is_student_role(title, dept_names):
+    if not is_student_role(title, dept_names) or is_gender_limited(title, company):
         return False
     if is_event_row(title):
         return event_is_relevant(title, company)
