@@ -67,7 +67,8 @@ def scrape_bamboohr(ctx, subdomain: str, company_name: str) -> int:
         if insert_job(ctx, {
             "company":  company_name,
             "role":     job["title"],
-            "type":     resolve_type(job["title"]),
+            "type":     resolve_type(job["title"], dept_names=job["depts"]),
+            "dept_names": job["depts"],
             "url":      job["url"],
             "location": job["location"],
             "source":   "BambooHR",

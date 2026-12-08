@@ -1,8 +1,8 @@
-// shared failure reporter for the Node jobs. When a job crashes, it posts the full error - stack trace
-// plus a link to the exact Actions run - to the #errors channel, then exit non-zero so the workflow
-// still fails and the Healthchecks /fail ping fires. Best-effort: a webhook problem never hides the
-// original error, which always goes to the run log too. Wire it in with two lines at the top of a
-// script: import guard, then guard("<slug>").
+// shared failure reporter for the Node jobs. When a job crashes, it posts a card with the error and a link to the
+// exact Actions run to the #errors channel, then exits non-zero so the workflow still fails and the Healthchecks
+// /fail ping fires. Best-effort: a webhook problem never hides the original error, which always goes to the run
+// log too. Wire it in with two lines at the top of a script: import guard, then guard("<slug>").
+import { cardMessage, codeBlock, dashboardLink, discordSafe, sendCard } from "./discord-format.mjs"
 
 function runUrl() {
   const s = process.env.GITHUB_SERVER_URL
@@ -11,23 +11,44 @@ function runUrl() {
   return s && r && id ? `${s}/${r}/actions/runs/${id}` : ""
 }
 
-export async function postFailure(job, err) {
+// the card for a crashed job. Kept apart from the posting so it can be drawn and tested without a webhook
+export function failureCard(job, err, url = runUrl()) {
   const detail = String(err && (err.stack || err.message) ? err.stack || err.message : err)
-  const trace = detail.length > 1500 ? `${detail.slice(0, 1500)}\n... truncated, full trace in the run log` : detail
-  const url = runUrl()
-  const content = [`\u{1F534} **${job}** failed`, url ? `↳ ${url}` : "", "```", trace, "```"]
-    .filter(Boolean)
-    .join("\n")
+  return {
+    title: `${discordSafe(job)} failed`,
+    ...(url ? { url } : {}),
+    summary: "The run stopped with an error.",
+    tone: "bad",
+    // the trace sits in its own block under the header, cut to what one block holds. The run log has the rest
+    sections: [{ name: "Error", lines: [codeBlock(detail, 900)] }],
+    links: [
+      { label: "Run log", url },
+      { label: "Ops", url: dashboardLink("/ops") },
+    ],
+    area: "Automations",
+  }
+}
+
+export async function postFailure(job, err) {
   const webhook = process.env.DISCORD_WEBHOOK_ERRORS || ""
   if (!webhook) return
+  let c
   try {
-    await fetch(webhook, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content }),
-    })
+    c = failureCard(job, err)
+    // drawn once here so a card that cannot be built is found before anything is posted
+    cardMessage(c)
+  } catch {
+    c = null
+  }
+  try {
+    // the reporter must never fail on its own formatting, so a plain line goes out when the card cannot be built
+    const plain = { content: `${job} failed. ${runUrl()}`.slice(0, 1900), allowed_mentions: { parse: [] } }
+    const res = c ? await sendCard(webhook, c) : await fetch(webhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(plain) })
+    if (!res.ok) console.error("could not post to #errors: Discord answered", res.status)
   } catch (e) {
-    console.error("could not post to #errors:", e?.message || e)
+    // only the kind of error is printed: its message can repeat the webhook address, which is the credential,
+    // and run logs are public
+    console.error("could not post to #errors:", e?.name || "error")
   }
 }
 

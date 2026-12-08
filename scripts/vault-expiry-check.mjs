@@ -3,6 +3,8 @@
 // workflow). Node only, no deps.
 import { alreadyRanToday } from "./lib/uk-cron.mjs"
 import { guard } from "./lib/report-failure.mjs"
+import { sendCard } from "./lib/discord-format.mjs"
+import { vaultCard } from "./lib/messages.mjs"
 
 guard("vault-expiry-check")
 
@@ -99,40 +101,13 @@ async function main() {
   // run logs are public, so print the count only - item names, types and dates go to Discord.
   console.log(`Found ${expiring.length} expiring item(s)`)
 
-  const fields = expiring.map((item) => ({
-    name: `${item.name} (${item.type})`,
-    value:
-      item.daysLeft < 0
-        ? `Expired ${Math.abs(item.daysLeft)}d ago - ${item.expiresOn}`
-        : item.daysLeft === 0
-        ? `Expires today - ${item.expiresOn}`
-        : `Expires in ${item.daysLeft}d - ${item.expiresOn}`,
-    inline: false,
-  }))
-
-  const colour = expiring.some((i) => i.daysLeft <= 7) ? 0xe74c3c : 0xf39c12
-
   // belt-and-braces: a run that GitHub delayed into the target hour cannot double-post (FORCE bypasses).
   if (await alreadyRanToday("vault-expiry")) {
     console.log("Vault expiry alert already sent today - skipping.")
     process.exit(0)
   }
 
-  const res = await fetch(webhookUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      embeds: [
-        {
-          title: `Expiry Alert - ${expiring.length} item${expiring.length === 1 ? "" : "s"} expiring soon`,
-          color: colour,
-          fields,
-          footer: { text: "Vault" },
-          timestamp: new Date().toISOString(),
-        },
-      ],
-    }),
-  })
+  const res = await sendCard(webhookUrl, vaultCard({ expiring }))
 
   if (!res.ok) {
     console.error(`Discord webhook failed: ${res.status} ${res.statusText}`)

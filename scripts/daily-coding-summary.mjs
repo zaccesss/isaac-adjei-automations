@@ -3,6 +3,8 @@
 // upstream WakaTime sync runs first in the same workflow, so the day is fully settled. Node only.
 import { londonDate, alreadyRanToday } from "./lib/uk-cron.mjs"
 import { guard } from "./lib/report-failure.mjs"
+import { sendCard } from "./lib/discord-format.mjs"
+import { codingCard, fmtCoding } from "./lib/messages.mjs"
 
 guard("daily-coding-summary")
 
@@ -13,14 +15,6 @@ const DISCORD_WEBHOOK = process.env.DISCORD_WEBHOOK_CODING
 if (!SUPABASE_URL || !SUPABASE_KEY || !DISCORD_WEBHOOK) {
   console.log("Missing env vars - skipping.")
   process.exit(0)
-}
-
-function fmt(seconds) {
-  const h = Math.floor(seconds / 3600)
-  const m = Math.floor((seconds % 3600) / 60)
-  if (h === 0) return `${m}m`
-  if (m === 0) return `${h}h`
-  return `${h}h ${m}m`
 }
 
 async function supabaseGet(path) {
@@ -57,46 +51,17 @@ const avgSeconds =
     ? Math.round(activeDays.reduce((sum, r) => sum + r.total_seconds, 0) / activeDays.length)
     : 0
 
-const aboveAverage = avgSeconds > 0 && daySeconds > avgSeconds
-const diff = Math.abs(daySeconds - avgSeconds)
-const pct = avgSeconds > 0 ? Math.round((diff / avgSeconds) * 100) : 0
-
-let emoji = "\u{1F4BB}"
-let headline = `Coded for **${fmt(daySeconds)}**`
-if (aboveAverage) {
-  emoji = pct >= 50 ? "\u{1F525}" : "✅"
-  headline += ` - ${pct}% above the 30-day average (${fmt(avgSeconds)})`
-} else if (avgSeconds > 0) {
-  headline += ` - ${pct}% below the 30-day average (${fmt(avgSeconds)})`
-}
-
-const payload = {
-  content: null,
-  embeds: [
-    {
-      title: `${emoji} Daily coding summary - ${targetDay}`,
-      description: headline,
-      color: aboveAverage ? 0x22c55e : 0x6366f1,
-      footer: { text: "WakaTime" },
-    },
-  ],
-}
-
 // belt-and-braces: a run that GitHub delayed into the target hour cannot double-post (FORCE bypasses).
 if (await alreadyRanToday("coding-summary")) {
   console.log("Coding summary already sent today - skipping.")
   process.exit(0)
 }
 
-const res = await fetch(DISCORD_WEBHOOK, {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(payload),
-})
+const res = await sendCard(DISCORD_WEBHOOK, codingCard({ day: targetDay, seconds: daySeconds, avgSeconds }))
 
 if (!res.ok) {
   console.error("Discord webhook failed:", res.status, await res.text())
   process.exit(1)
 }
 
-console.log("Discord summary sent:", headline)
+console.log(`Discord summary sent: ${fmtCoding(daySeconds)} coded, 30-day average ${fmtCoding(avgSeconds)}.`)

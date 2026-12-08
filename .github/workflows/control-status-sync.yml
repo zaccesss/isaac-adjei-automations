@@ -38,6 +38,12 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           PORTFOLIO_URL: ${{ secrets.PORTFOLIO_URL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          # where links in a message point and where its brand images load from: repository variables, not secrets
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+          DISCORD_BRAND_BASE: ${{ vars.DISCORD_BRAND_BASE }}
+          DISCORD_BRAND_BANNER: ${{ vars.DISCORD_BRAND_BANNER }}
+          DISCORD_CARD_FORM: ${{ vars.DISCORD_CARD_FORM }}
+          EMAIL_BRAND_BASE: ${{ vars.EMAIL_BRAND_BASE }}
           DISCORD_WEBHOOK_ERRORS: ${{ secrets.DISCORD_WEBHOOK_ERRORS }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           HEALTHCHECKS_API_KEY: ${{ secrets.HEALTHCHECKS_API_KEY }}

@@ -18,3 +18,15 @@ python -m scraper
 
 The workflow sets `PYTHONPATH` the same way. The scripts that import a job and the tests add this folder to the
 path themselves. Each job's own README lists its modes and the environment it needs.
+
+## Tests
+
+The tests live in [`tests`](../tests) at the repo root and run on every push and pull request:
+
+```bash
+pip install -r scripts/requirements-dev.txt
+python -m pytest tests/
+```
+
+They touch no network and no database. Every write goes to a stand-in client that records the statement,
+so a test can assert exactly which rows a code path would have changed.

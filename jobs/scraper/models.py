@@ -7,8 +7,12 @@ class Job:
     """One scraped role as insert_job consumes it.
 
     The sources still build plain dicts today; this dataclass types that contract in
-    one place (and backs the tests) so a field cannot drift silently. description
-    feeds the AI enrichment only and is never stored.
+    one place (and backs the tests) so a field cannot drift silently. description is
+    the advert text: it feeds the AI enrichment and is stored, capped, with the row.
+    event_date is the day an event or spring week runs. dept_names, tech_feed and
+    cap_key are hints for insert_job and are never stored: the departments a source
+    accepted the role through, whether the feed lists technology programmes only and
+    the name the row counts against in config.MAX_NEW_PER_SOURCE.
     """
 
     company: str
@@ -30,6 +34,10 @@ class Job:
     written_answers: "str | None" = None
     notes: str = ""
     description: str = ""
+    event_date: "str | None" = None
+    dept_names: "list[str] | None" = None
+    tech_feed: bool = False
+    cap_key: "str | None" = None
 
     def to_dict(self) -> dict:
         return asdict(self)

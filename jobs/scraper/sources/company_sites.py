@@ -11,6 +11,22 @@ from ..locations import normalize_location
 from ..stats import record_stat
 
 
+# what the dashboard shows as the source of a row read from an employer's own careers site. These rows
+# carried no source at all before, so they showed as "Unknown source" in the analytics.
+SOURCE = "Company careers site"
+
+
+def _mark_seen(ctx, url: str) -> None:
+    """Count a role that is already stored as seen today.
+
+    These readers skip a stored role before insert_job, which is where every other source's rows
+    are stamped. Without this a role only an employer's own site carries was never stamped and
+    was archived as stale after 14 days while still listed.
+    """
+    if url:
+        ctx.seen_urls.add(url)
+
+
 # ─── COMPANY CAREER SITES (Playwright - proprietary ATSes) ──────────────────
 # Google, Meta, ARM, Goldman Sachs and JPMorgan do not expose a public REST API.
 # ARM and JPMorgan use Workday but require session cookies the CXS API rejects.
@@ -102,6 +118,7 @@ def scrape_company_sites_playwright(ctx) -> int:
                         continue
                     key = dedupe_key("Google", title, url)
                     if key in ctx.existing_keys:
+                        _mark_seen(ctx, url)
                         continue
                     insert_job(ctx, {
                         "company": "Google",
@@ -110,6 +127,7 @@ def scrape_company_sites_playwright(ctx) -> int:
                         "url": url,
                         "type": resolve_type(title),
                         "cv_required": True,
+                        "source": SOURCE,
                     })
                     ctx.existing_keys.add(key)
                     count += 1
@@ -182,6 +200,7 @@ def scrape_company_sites_playwright(ctx) -> int:
                     continue
                 key = dedupe_key("Meta", title, url)
                 if key in ctx.existing_keys:
+                    _mark_seen(ctx, url)
                     continue
                 insert_job(ctx, {
                     "company": "Meta",
@@ -190,6 +209,7 @@ def scrape_company_sites_playwright(ctx) -> int:
                     "url": url,
                     "type": resolve_type(title),
                     "cv_required": True,
+                    "source": SOURCE,
                 })
                 ctx.existing_keys.add(key)
                 count += 1
@@ -263,6 +283,7 @@ def scrape_company_sites_playwright(ctx) -> int:
                     continue
                 key = dedupe_key("Goldman Sachs", title, url)
                 if key in ctx.existing_keys:
+                    _mark_seen(ctx, url)
                     continue
                 insert_job(ctx, {
                     "company": "Goldman Sachs",
@@ -271,6 +292,7 @@ def scrape_company_sites_playwright(ctx) -> int:
                     "url": url,
                     "type": resolve_type(title),
                     "cv_required": True,
+                    "source": SOURCE,
                 })
                 ctx.existing_keys.add(key)
                 count += 1
@@ -334,6 +356,7 @@ def scrape_company_sites_playwright(ctx) -> int:
                     continue
                 key = dedupe_key("JPMorgan", title, url)
                 if key in ctx.existing_keys:
+                    _mark_seen(ctx, url)
                     continue
                 insert_job(ctx, {
                     "company": "JPMorgan",
@@ -342,6 +365,7 @@ def scrape_company_sites_playwright(ctx) -> int:
                     "url": url,
                     "type": resolve_type(title),
                     "cv_required": True,
+                    "source": SOURCE,
                 })
                 ctx.existing_keys.add(key)
                 count += 1
@@ -414,6 +438,7 @@ def scrape_arm_sitemap(ctx) -> int:
             continue
         key = dedupe_key("ARM", title, url)
         if key in ctx.existing_keys:
+            _mark_seen(ctx, url)
             continue
         if insert_job(ctx, {
             "company": "ARM",
@@ -422,6 +447,7 @@ def scrape_arm_sitemap(ctx) -> int:
             "url": url,
             "type": resolve_type(title),
             "cv_required": True,
+            "source": SOURCE,
             "cap_key": "Arm",
         }):
             count += 1

@@ -103,6 +103,9 @@ def select_rows(rows, now=None):
             or not stamped
             or datetime.fromisoformat(str(stamped).replace("Z", "+00:00")) < cutoff
             or url in seen
+            # a second listing of a role already stored (the same role on another board or at another
+            # office) is folded into one row on the dashboard, so it is sent once as well
+            or r.get("duplicate_of")
         ):
             continue
         seen.add(url)
@@ -136,14 +139,25 @@ def main():
     from scraper.http import SESSION, is_url_alive
 
     db = create_client(os.environ["SUPABASE_URL"].strip(), os.environ["SUPABASE_SERVICE_ROLE_KEY"].strip())
-    rows = []
-    for start in range(0, 200_000, 1000):
-        page = db.table("applications").select(
-            "company,role,type,source,location,deadline,opening_date,url,last_scraped_at,category"
-        ).eq("status", "scraped").eq("archived", False).neq("type", "Full-time Job").in_("source", sorted(EMPLOYER_SOURCES)).range(start, start + 999).execute().data or []
-        rows.extend(page)
-        if len(page) < 1000:
-            break
+    columns = "company,role,type,source,location,deadline,opening_date,url,last_scraped_at,category"
+
+    def read(cols):
+        found = []
+        for start in range(0, 200_000, 1000):
+            page = db.table("applications").select(cols).eq("status", "scraped").eq("archived", False).neq(
+                "type", "Full-time Job").in_("source", sorted(EMPLOYER_SOURCES)).range(start, start + 999).execute().data or []
+            found.extend(page)
+            if len(page) < 1000:
+                break
+        return found
+
+    try:
+        rows = read(columns + ",duplicate_of")
+    except Exception as e:
+        # a table from before the duplicate_of column holds no second listings to leave out
+        if "42703" not in str(e) and "does not exist" not in str(e).lower():
+            raise
+        rows = read(columns)
 
     picked = select_rows(rows)
     with ThreadPoolExecutor(max_workers=12) as pool:

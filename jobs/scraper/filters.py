@@ -1,7 +1,7 @@
 """Relevance: student-role detection, tech keywords, type inference and category detection."""
 
 import re
-from .data.companies import PRIORITY_COMPANIES, STUDENT_DEPTS
+from .data.companies import PRIORITY_COMPANIES, STUDENT_DEPTS, TECH_EMPLOYER_NAMES
 from .data.keywords import EVENT_TERMS
 from .locations import is_location_ok, is_uk
 from .roles import classify
@@ -65,7 +65,8 @@ _TECH_OR_ENGINEERING_RE = re.compile(
     r"front-end|full stack|full-stack|fullstack|soc|verification|validation|nand|dram|memory|reliability|"
     r"technical|gpu|cpu|compiler|compilers|kernel|linux|database|databases|sql|python|java|"
     r"research engineer|research scientist|communications engineer|communications engineering|quantum|"
-    r"solutions architect|software architect|cloud architect|accessibility|assistive technology|inclusive design|wcag)\b",
+    r"solutions architect|software architect|cloud architect|accessibility|a11y|assistive technology|inclusive design|"
+    r"digital inclusion|screen reader|wcag)\b",
     re.IGNORECASE,
 )
 
@@ -78,18 +79,57 @@ def _has_tech_keyword(title_lower: str) -> bool:
 # commercial, people and back-office roles are never tracked, whatever else the title says:
 # a technology word next to them ("HR Technology Analyst", "Investment Banking, Technology")
 # does not make the work technical
-_NON_TECH_ROLE_RE = re.compile(
-    r"\b(sales|account (executive|manager)|business development|recruiter|recruiting|recruitment|"
+_NON_TECH_CORE = (
+    r"sales|account (executive|manager)|business development|recruiter|recruiting|recruitment|"
     r"talent acquisition|human resources|hr|people operations|marketing|paralegal|legal|lawyer|"
     r"solicitor|accountant|accounting|payroll|procurement|sourcing|supply chain|customer success|"
     r"customer service|copywriter|editorial|editing|journalism|journalist|community manager|"
     r"office manager|compliance|private equity|investment banking|corporate banking|global banking|"
     r"banking analyst|investment analyst|financial analyst|finance analyst|wealth|hospitality|"
-    r"food|retail|real estate|events|internal communications|corporate communications|public relations|"
+    r"food|retail|real estate|internal communications|corporate communications|public relations|"
     r"actuarial|insurance analyst|risk analyst|credit analyst|kyc|capital markets|"
-    r"(?<!technology )audit(?! technology)|(?<!it )auditor|tax(?! technology))\b",
-    re.IGNORECASE,
+    r"(?<!technology )audit(?! technology)|(?<!it )auditor|tax(?! technology)"
 )
+_NON_TECH_ROLE_RE = re.compile(rf"\b({_NON_TECH_CORE}|events)\b", re.IGNORECASE)
+# the same list without the bare word "events": that word names an events-team job in a role title, but
+# on a row that is itself an event ("Technology Events Programme", "Engineering Insight Events") it only
+# says what the row is
+_NON_TECH_EVENT_RE = re.compile(rf"\b({_NON_TECH_CORE})\b", re.IGNORECASE)
+
+# fields an event or insight day can name without a job-title word: "Women in STEM Insight Day",
+# "Autumn Hackathon", "Coding Taster Day"
+_EVENT_FIELD_RE = re.compile(r"\b(stem|hackathons?|coding|code|computer science)\b", re.IGNORECASE)
+# tech and engineering employers by name, whole words only so "arm" never matches inside "pharma"
+_TECH_EMPLOYER_RE = re.compile(
+    r"(?<![a-z0-9])(" + "|".join(sorted((re.escape(n) for n in TECH_EMPLOYER_NAMES), key=len, reverse=True)) + r")(?![a-z0-9])"
+)
+_EVENT_TYPES = {"Event", "Spring Week"}
+
+
+def is_tech_employer(company: str) -> bool:
+    """True when the employer is one this tracker follows for technology or engineering work."""
+    return bool(_TECH_EMPLOYER_RE.search((company or "").lower()))
+
+
+def is_event_row(title: str, type_name: str = "") -> bool:
+    """True for a careers event, insight day or spring week, by the source's own type or by the title."""
+    if type_name in _EVENT_TYPES or classify(title) == "insight":
+        return True
+    return not _SENIOR_ROLE_RE.search(title or "") and _any_word(EVENT_TERMS, (title or "").lower())
+
+
+def event_is_relevant(title: str, company: str = "", tech_feed: bool = False) -> bool:
+    """Whether an event, insight day or spring week is worth keeping.
+
+    These rarely carry a job-title word ("Spring Week 2027", "Discover Day"), so the title alone cannot
+    decide. A row is kept when its title names technology, engineering or a related field, when the
+    employer is a technology or engineering employer or when the feed it came from lists technology
+    programmes only. A commercial or back-office word still rejects it.
+    """
+    t = title or ""
+    if _NON_TECH_EVENT_RE.search(t):
+        return False
+    return bool(tech_feed or _has_tech_keyword(t.lower()) or _EVENT_FIELD_RE.search(t) or is_tech_employer(company))
 
 
 def is_student_role(
@@ -151,11 +191,14 @@ def is_relevant(
 ) -> bool:
     """True if this internship/placement/graduate role should be saved.
 
-    Requires a student term and a tech keyword with no non-tech role word. Where it is decides
-    only which tab it lands in, UK or Abroad, so the final gate in insert_job settles location.
+    Requires a student term and a tech keyword with no non-tech role word. An event, insight day or
+    spring week goes by event_is_relevant instead, since those rarely carry a job-title word. Where it
+    is decides only which tab it lands in, UK or Abroad, so the final gate in insert_job settles location.
     """
     if not is_student_role(title, dept_names):
         return False
+    if is_event_row(title):
+        return event_is_relevant(title, company)
     if not _has_tech_keyword(title.lower()):
         return False
     return not _NON_TECH_ROLE_RE.search(title)
@@ -187,19 +230,45 @@ def infer_type(title: str, default: str = "Internship") -> str:
         return "Full-time Job"
     return default
 
-def resolve_type(title: str, fallback: str = "Internship") -> str:
+def department_type(dept_names: list[str] | None) -> str:
+    """The type a student department names: "Internships" is an internship, "Industrial Placement" a placement.
+
+    A department that only says the intake is for students ("University Recruiting", "Campus", "Early
+    Talent") is the employer's graduate intake: its internships carry the word in their own titles.
+    """
+    for dept in dept_names or []:
+        kind = classify(dept)
+        if kind in _TYPE_FOR_KIND:
+            return _TYPE_FOR_KIND[kind]
+    return "Graduate"
+
+
+def resolve_type(title: str, fallback: str = "Internship", dept_names: list[str] | None = None) -> str:
     """infer_type with an honest default for signal-free titles.
 
     A title with no student signal at all is a full-time job whatever tab it
     used to sit in - "Networking Architect" carries nothing student-facing, so
     it must never keep an Internship or Event label. Student-facing titles
-    whose specific type cannot be read fall back to the caller's default.
+    whose specific type cannot be read fall back to the caller's default. A role
+    that is a student role only through its department takes the department's type.
     """
     if not is_student_role(title, None):
+        if dept_names and is_student_role(title, dept_names):
+            return department_type(dept_names)
         return infer_type(title, default="Full-time Job")
     return infer_type(title, default=fallback)
 
 
+
+# the dashboard's category tabs in its own order (CATEGORIES on the applications page). The AI prompt, its
+# validator, the re-categorise script and detect_category all read this one list, so a name can never
+# exist in one place and not another. "Miscellaneous" is left out on purpose: it is the dashboard's own
+# bucket for a value it does not recognise, so nothing here ever assigns it.
+CATEGORIES = (
+    "FAANG+", "Accessibility", "Software Engineering", "Data Science", "AI and Machine Learning",
+    "DevOps and Infrastructure", "Embedded", "Hardware", "Quant Developer", "Tech Consulting",
+    "Cyber Security", "Other Engineering", "Startups", "IT",
+)
 
 _FAANG = {"google", "meta", "amazon", "apple", "microsoft", "netflix", "deepmind", "openai", "anthropic"}
 _QUANT_COMPANIES = {"citadel", "optiver", "jane street", "imc", "jump", "two sigma", "susquehanna", "hudson river", "de shaw", "akuna", "virtu", "sig ", "drw", "flow traders"}
@@ -215,7 +284,7 @@ def detect_category(company: str, role: str) -> str:
     c = (company or "").lower()
     r = (role or "").lower()
     # accessibility roles are rare and easy to miss, so they keep their own group whoever the employer is
-    if _has(r"accessibility|a11y|assistive technology|inclusive design|wcag", r):
+    if _has(r"accessibility|a11y|assistive technology|inclusive design|digital inclusion|screen reader|wcag", r):
         return "Accessibility"
     if any(f in c for f in _FAANG):
         return "FAANG+"
@@ -244,6 +313,9 @@ def detect_category(company: str, role: str) -> str:
         r"software|developer|programmer|technology|tech|digital|data|it|cloud|web|computing|computer|systems engineer|devops", r
     ):
         return "Other Engineering"
+    # an advert that calls itself a start-up role and names no narrower discipline
+    if _has(r"startup|startups|start-up|start-ups", r) or _has(r"startup|start-up", c):
+        return "Startups"
     return "Software Engineering"
 
 

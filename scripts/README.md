@@ -4,7 +4,8 @@ The actual work behind each [workflow](../.github/workflows/README.md). Every sc
 self-contained and takes all of its runtime settings from environment variables (injected from GitHub
 Actions secrets), so nothing configurable is committed and the repo can stay public. The Node scripts
 are `.mjs` with no dependencies (global `fetch`); the Python scripts install from
-[`requirements.txt`](requirements.txt).
+[`requirements.txt`](requirements.txt). The tests install [`requirements-dev.txt`](requirements-dev.txt),
+which adds pytest.
 
 ## What each script does
 
@@ -26,7 +27,8 @@ are `.mjs` with no dependencies (global `fetch`); the Python scripts install fro
 | [`control-status-sync.mjs`](control-status-sync.mjs) | Node | control-status-sync | Snapshots every dispatchable job's GitHub Actions runs and every Healthchecks check's status into the portfolio's `control_job_runs`/`control_check_snapshots` tables, so `/dashboard/ops` can chart real history |
 | [`backfill-control-history.mjs`](backfill-control-history.mjs) | Node | backfill-control-history | Manual-only deep backfill of the same two tables, paging further back than the regular sync ever sees |
 | [`geocode-locations.mjs`](geocode-locations.mjs) | Node | none (see STATUS.md) | Geocodes new `applications.location` strings through OpenCage (Nominatim fallback) into the portfolio's `location_geocodes` cache, feeding the Applications map |
-| [`recategorise.py`](recategorise.py) | Python | recategorise | Re-categorises "Software Engineering" catch-all applications with the AI (dry-run by default on manual runs) |
+| [`recategorise.py`](recategorise.py) | Python | recategorise | Re-categorises "Software Engineering" catch-all applications with the AI (dry-run by default on manual runs). It reads and writes only scraped rows that have not been verified and takes its category list and model ids from the scraper package |
+| [`fix_scraped_types.py`](fix_scraped_types.py) | Python | fix-scraped-types (manual only) | Retypes scraped rows from their titles and reports ghost, duplicate and stale rows. Dry run by default. It never reads, retypes or deletes a verified row |
 | [`job-scraper.py`](job-scraper.py) | Python | job-scraper | A thin shim for the [`jobs/scraper`](../jobs/scraper) package, which the workflow runs as `python -m scraper`: a daily data sync |
 | [`push-vitafolio-jobs.py`](push-vitafolio-jobs.py) | Python | vitafolio-jobs | Sends the fresh UK roles from employers' own hiring systems (Greenhouse, Lever, Ashby, Recruitee and Personio) to Vitafolio's Jobs page after each scrape. Job-board rows are never sent, since their terms do not allow republishing. Each link is checked before it goes |
 
@@ -37,6 +39,43 @@ are `.mjs` with no dependencies (global `fetch`); the Python scripts install fro
 in the `cron_runs` table so a delayed run cannot double-post. `FORCE=1` (set on a manual
 `workflow_dispatch`) bypasses the claim. See the
 [workflows README](../.github/workflows/README.md#uk-time-and-the-windowed-schedule) for the full pattern.
+
+## Messages
+
+Every Discord message and email is built in [`lib`](lib), so they all share one look.
+
+- [`lib/discord-format.mjs`](lib/discord-format.mjs) and [`lib/discord_format.py`](lib/discord_format.py) build
+  the same card for the Node and Python jobs: a header with the logo, the title and one line naming the area,
+  the tone in words (Update, Good news, Needs you, Problem or Routine) and the time, then one sentence, one
+  compact row of figures, short sections with a rule between them and a row of link buttons. Each row of a
+  section is one item, a bold label then its value. A section shows three rows and folds the rest into one
+  "and N more" line. The job alert shows the top four roles of each type. The tone word means the meaning never rests on the accent colour. A
+  routine message takes a calm colour. Text that comes from a table row or a job listing is escaped, so it
+  cannot turn into a link, a mention or formatting.
+- A card is sent as Discord's layout components first, to the webhook address with `with_components=true`. If
+  Discord answers 400 the same card is posted once more as an embed, so a layout problem never costs the
+  message. Both forms are fitted to Discord's limits before they are sent.
+- [`lib/messages.mjs`](lib/messages.mjs) holds the card and email for each Node job, built from plain data.
+  The job alert's card is in [`jobs/scraper/notify.py`](../jobs/scraper/notify.py) and the failure cards are in
+  [`lib/report-failure.mjs`](lib/report-failure.mjs) and [`lib/report_failure.py`](lib/report_failure.py).
+- [`lib/email-shell.mjs`](lib/email-shell.mjs) is the layout for the reminder and medication emails. Each one
+  has a plain-text twin.
+- [`preview-messages.mjs`](preview-messages.mjs) builds every message from made-up data and prints them as
+  JSON, each Discord card in both forms beside its earlier design: `node scripts/preview-messages.mjs`. It sends
+  nothing. The dashboard repo's preview script runs it and draws the result on one page.
+
+Links and pictures are optional and come from the environment, so no address is written in this repo:
+
+| Variable | What it does | When unset |
+| --- | --- | --- |
+| `DASHBOARD_URL` | The dashboard's home address (https). Cards link to the page for their area under it | Cards carry no dashboard links |
+| `DISCORD_BRAND_BASE` | The https address of a brand folder holding `png/favicon-180.png` and `png/app-icon-512.png`, used for the logo beside each card's title | Cards carry no pictures |
+| `DISCORD_BRAND_BANNER` | A file name under that folder for a wide picture above a card that asks for one. It is kept for a summary of a whole day or week, so no card these jobs send uses it yet | No card has a banner |
+| `DISCORD_CARD_FORM` | Set to `embed` to send every card as an embed and skip the layout components | Cards go out as components, with the embed as the fallback |
+| `EMAIL_BRAND_BASE` | The brand folder for the email header logo (`png/script-mark-email.png`). Falls back to `DISCORD_BRAND_BASE` | The header shows the name in words |
+
+The tests for all of this are in [`../tests-node`](../tests-node) (`node --test tests-node/*.test.mjs`) and
+[`../tests/messages_format_test.py`](../tests/messages_format_test.py) (`python -m pytest tests`).
 
 ## Environment
 

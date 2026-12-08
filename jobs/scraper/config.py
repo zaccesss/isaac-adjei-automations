@@ -59,4 +59,9 @@ MAX_NEW_PER_SOURCE = {
     "CML Micro": None,
     "Viper Innovations": None,
     "MK Test Systems": None,
+    # added December 2026. Step's whole search is about twenty listings, so the cap only bites if
+    # the page changes shape. UKESF has over a hundred employers that all open in the same
+    # week each year: the cap spreads that first wave over a few runs.
+    "Step": 25,
+    "UKESF": 50,
 }

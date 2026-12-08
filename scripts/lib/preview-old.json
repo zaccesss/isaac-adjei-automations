@@ -1,0 +1,1034 @@
+{
+ "job-alert": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "6 new roles found",
+     "url": "https://dashboard.example/dashboard/applications",
+     "description": "Today's run added 2 Industrial Placement, 3 Internship, 1 Spring Week.",
+     "color": 3900150,
+     "fields": [
+      {
+       "name": "New roles",
+       "value": "**6**",
+       "inline": true
+      },
+      {
+       "name": "Top priority",
+       "value": "**0**",
+       "inline": true
+      },
+      {
+       "name": "Priority location",
+       "value": "**3**",
+       "inline": true
+      },
+      {
+       "name": "Industrial Placement (2)",
+       "value": "• Priority location: [Sample Aerospace - Electronics Placement Year](https://example.com/jobs/2) · Stevenage\n• [Made-Up Motors - Embedded Software Placement](https://example.com/jobs/3) · Coventry",
+       "inline": false
+      },
+      {
+       "name": "Internship (3)",
+       "value": "• Priority location: [Example Systems - Software Engineering Intern](https://example.com/jobs/1) · London\n• Priority location: [Placeholder Bank - Technology Summer Analyst](https://example.com/jobs/4) · Birmingham\n• [Demo Robotics - Robotics Intern \\[2027\\]](https://example.com/jobs/5) · Bristol",
+       "inline": false
+      },
+      {
+       "name": "Spring Week (1)",
+       "value": "• [Test Labs - Spring Insight Week](https://example.com/jobs/6) · Manchester",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Applications](https://dashboard.example/dashboard/applications)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Jobs · Update"
+     },
+     "timestamp": "2026-12-08T15:46:54.196203+00:00"
+    }
+   ]
+  }
+ ],
+ "job-source-note": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Job scraper: 2 sources skipped",
+     "description": "The run carried on without them. Their roles are picked up on the next run that reaches them.",
+     "color": 14251782,
+     "fields": [
+      {
+       "name": "Sources skipped",
+       "value": "**2**",
+       "inline": true
+      },
+      {
+       "name": "What failed",
+       "value": "example-board \\(HTTP 503\\), sample-feed \\(timed out after 30s\\)",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Ops](https://dashboard.example/dashboard/ops)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Jobs · Needs a look"
+     },
+     "timestamp": "2026-12-08T15:46:54.196314+00:00"
+    }
+   ]
+  }
+ ],
+ "failure-python": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "job-scraper failed",
+     "url": "https://example.com/runs/123",
+     "description": "The run stopped with an error.\n```\nTraceback (most recent call last):\n  File \"scripts/sample-job.py\", line 2, in run\nRuntimeError: made-up failure: the sample source returned no rows\n```",
+     "color": 14427686,
+     "fields": [
+      {
+       "name": "Open",
+       "value": "[Run log](https://example.com/runs/123) · [Ops](https://dashboard.example/dashboard/ops)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Automations · Problem"
+     },
+     "timestamp": "2026-12-08T15:46:54.180294+00:00"
+    }
+   ]
+  }
+ ],
+ "failure-node": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "daily-analytics failed",
+     "url": "https://example.com/runs/123",
+     "description": "The run stopped with an error.\n```\nError: made-up failure: the sample table returned no rows\n    at read (scripts/sample-job.mjs:42:11)\n    at main (scripts/sample-job.mjs:88:3)\n```",
+     "color": 14427686,
+     "fields": [
+      {
+       "name": "Open",
+       "value": "[Run log](https://example.com/runs/123) · [Ops](https://dashboard.example/dashboard/ops)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Automations · Problem"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "analytics-applications": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Applications: Monday 7 December",
+     "url": "https://dashboard.example/dashboard/applications",
+     "description": "Applied to 2 roles yesterday. 2 deadlines in the next 7 days.",
+     "color": 14251782,
+     "fields": [
+      {
+       "name": "Applied yesterday",
+       "value": "**2**",
+       "inline": true
+      },
+      {
+       "name": "Live pipeline",
+       "value": "**4**",
+       "inline": true
+      },
+      {
+       "name": "Interviewing",
+       "value": "**1**",
+       "inline": true
+      },
+      {
+       "name": "Offers",
+       "value": "**0**",
+       "inline": true
+      },
+      {
+       "name": "Sent yesterday",
+       "value": "• [Example Systems - Software Engineering Intern](https://example.com/jobs/1) · Software · Hybrid · London\n• [Sample Aerospace - Electronics Placement Year](https://example.com/jobs/2) · Hardware · On-site · Stevenage",
+       "inline": false
+      },
+      {
+       "name": "Closing this week",
+       "value": "• [Placeholder Bank - Technology Analyst](https://example.com/jobs/4) closes Thu 10 Dec\n• [Demo Robotics - Robotics Intern](https://example.com/jobs/5) closes Sat 12 Dec (not applied yet)",
+       "inline": false
+      },
+      {
+       "name": "By category",
+       "value": "Software 2 · Hardware 1 · Embedded 1",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Applications](https://dashboard.example/dashboard/applications) · [Analytics](https://dashboard.example/dashboard/analytics/applications)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Applications · Needs a look"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "analytics-posts": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Posts: Monday 7 December",
+     "url": "https://dashboard.example/dashboard/post-analytics",
+     "description": "14 opens yesterday and 5 finished reads.",
+     "color": 3900150,
+     "fields": [
+      {
+       "name": "Opens",
+       "value": "**14**",
+       "inline": true
+      },
+      {
+       "name": "Finished reads",
+       "value": "**5**",
+       "inline": true
+      },
+      {
+       "name": "Most opened",
+       "value": "• a-made-up-post-about-timers · 9 opens, 4 finished\n• a-made-up-note-about-shells · 5 opens, 1 finished",
+       "inline": false
+      },
+      {
+       "name": "By type",
+       "value": "blog 9 · til 5",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Post analytics](https://dashboard.example/dashboard/post-analytics)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Posts · Update"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "analytics-fitness": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Fitness: Monday 7 December",
+     "url": "https://dashboard.example/dashboard/health/analytics",
+     "description": "2 workouts logged yesterday.",
+     "color": 1483594,
+     "fields": [
+      {
+       "name": "Workouts",
+       "value": "**2**",
+       "inline": true
+      },
+      {
+       "name": "Distance",
+       "value": "**5.2 km**",
+       "inline": true
+      },
+      {
+       "name": "Moving",
+       "value": "**1h 24m**",
+       "inline": true
+      },
+      {
+       "name": "Burned",
+       "value": "**730 kcal**",
+       "inline": true
+      },
+      {
+       "name": "Climb",
+       "value": "**38 m**",
+       "inline": true
+      },
+      {
+       "name": "Activities",
+       "value": "• **Run** · 5.2 km · 29m · heart rate 152 avg, 176 max · 410 kcal · 38 m climb\n• **Weight Training** · 55m · heart rate 118 avg, 149 max · 320 kcal",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Fitness](https://dashboard.example/dashboard/health/analytics)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Fitness · Good news"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "analytics-music": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Music: Monday 7 December",
+     "url": "https://dashboard.example/dashboard/analytics/music",
+     "description": "13 plays yesterday.",
+     "color": 3900150,
+     "fields": [
+      {
+       "name": "Plays",
+       "value": "**13**",
+       "inline": true
+      },
+      {
+       "name": "Listening time",
+       "value": "**45m**",
+       "inline": true
+      },
+      {
+       "name": "Top tracks",
+       "value": "• Sample Song - Example Artist · 6 plays\n• Another Tune - Example Artist · 4 plays\n• Third Track - Placeholder Band · 3 plays",
+       "inline": false
+      },
+      {
+       "name": "Top artists",
+       "value": "• Example Artist · 10 plays\n• Placeholder Band · 3 plays",
+       "inline": false
+      },
+      {
+       "name": "Top album",
+       "value": "• Made-Up Album · 10 plays",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Music analytics](https://dashboard.example/dashboard/analytics/music)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Music · Update"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "deadlines": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Deadlines: 1 overdue, 2 coming up",
+     "url": "https://dashboard.example/dashboard/university/deadlines",
+     "description": "Something is past its date and still open.",
+     "color": 14427686,
+     "fields": [
+      {
+       "name": "Overdue",
+       "value": "**1**",
+       "inline": true
+      },
+      {
+       "name": "Coming up",
+       "value": "**2**",
+       "inline": true
+      },
+      {
+       "name": "Past the date and still open",
+       "value": "• **EXAMPLE1 lab report** · Overdue by 2 days (coursework, 20%)",
+       "inline": false
+      },
+      {
+       "name": "Due next",
+       "value": "• **EXAMPLE2 quiz** · Due tomorrow (quiz, 5%)\n• **EXAMPLE3 design review** · Due in 7 days (presentation)",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Deadlines](https://dashboard.example/dashboard/university/deadlines)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "University · Problem"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "library": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Library: 2 books to return",
+     "url": "https://dashboard.example/dashboard/university/library",
+     "description": "1 book due back today or already late.",
+     "color": 14427686,
+     "fields": [
+      {
+       "name": "To return",
+       "value": "**2**",
+       "inline": true
+      },
+      {
+       "name": "Due or late",
+       "value": "**1**",
+       "inline": true
+      },
+      {
+       "name": "Books",
+       "value": "• **A Made-Up Guide to Circuits** · Due back today\n• **Sample Signals and Systems** · Due back in 3 days",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Library](https://dashboard.example/dashboard/university/library)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "University · Problem"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "coding": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Coding: Mon 7 Dec",
+     "url": "https://dashboard.example/dashboard/coding",
+     "description": "Coded for 3h 30m, 40% above the 30-day average.",
+     "color": 1483594,
+     "fields": [
+      {
+       "name": "Coded",
+       "value": "**3h 30m**",
+       "inline": true
+      },
+      {
+       "name": "30-day average",
+       "value": "**2h 30m**",
+       "inline": true
+      },
+      {
+       "name": "Against average",
+       "value": "**40% above**",
+       "inline": true
+      },
+      {
+       "name": "Open",
+       "value": "[Coding](https://dashboard.example/dashboard/coding)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Coding · Good news"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "routine-morning": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Good morning: today's checklist",
+     "url": "https://dashboard.example/dashboard/habits",
+     "description": "Mark them off with `/habit done`, `/streak log` or on the dashboard.",
+     "color": 3900150,
+     "fields": [
+      {
+       "name": "Habits",
+       "value": "**3**",
+       "inline": true
+      },
+      {
+       "name": "Streaks",
+       "value": "**3**",
+       "inline": true
+      },
+      {
+       "name": "Habit checklist",
+       "value": "✅ Read for 20 minutes\n⬜ Walk\n⬜ Plan tomorrow",
+       "inline": false
+      },
+      {
+       "name": "Streak checklist",
+       "value": "✅ Code\n⬜ Gym\n⬜ Language practice",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Habits](https://dashboard.example/dashboard/habits) · [Streaks](https://dashboard.example/dashboard/streaks)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Routine · Update"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "routine-evening": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Evening check: still unlogged today",
+     "url": "https://dashboard.example/dashboard/habits",
+     "description": "4 items left and there is still time. Mark them off with `/habit done`, `/streak log` or on the dashboard.",
+     "color": 14251782,
+     "fields": [
+      {
+       "name": "Habits left",
+       "value": "**2**",
+       "inline": true
+      },
+      {
+       "name": "Streaks left",
+       "value": "**2**",
+       "inline": true
+      },
+      {
+       "name": "Habits to log",
+       "value": "⬜ Walk\n⬜ Plan tomorrow",
+       "inline": false
+      },
+      {
+       "name": "Streaks to log",
+       "value": "⬜ Gym\n⬜ Language practice",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Habits](https://dashboard.example/dashboard/habits) · [Streaks](https://dashboard.example/dashboard/streaks)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Routine · Needs a look"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "streaks-morning": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Morning streak check: Tuesday 8 December",
+     "url": "https://dashboard.example/dashboard/streaks",
+     "description": "2 streaks left to complete today.",
+     "color": 14251782,
+     "fields": [
+      {
+       "name": "Still to do",
+       "value": "**2**",
+       "inline": true
+      },
+      {
+       "name": "Done",
+       "value": "**1**",
+       "inline": true
+      },
+      {
+       "name": "Left for today",
+       "value": "💪 Gym\n📚 Language practice",
+       "inline": false
+      },
+      {
+       "name": "Logged today",
+       "value": "🔥 Code",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Streaks](https://dashboard.example/dashboard/streaks)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Streaks · Needs a look"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "streaks-evening": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Evening streak check: Tuesday 8 December",
+     "url": "https://dashboard.example/dashboard/streaks",
+     "description": "2 streaks still unlogged today. There is still time to keep the chain going.",
+     "color": 14251782,
+     "fields": [
+      {
+       "name": "Still to do",
+       "value": "**2**",
+       "inline": true
+      },
+      {
+       "name": "Done",
+       "value": "**1**",
+       "inline": true
+      },
+      {
+       "name": "Left for today",
+       "value": "💪 Gym\n📚 Language practice",
+       "inline": false
+      },
+      {
+       "name": "Logged today",
+       "value": "🔥 Code",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Streaks](https://dashboard.example/dashboard/streaks)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Streaks · Needs a look"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "streaks-all-done": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Morning streak check: Tuesday 8 December",
+     "url": "https://dashboard.example/dashboard/streaks",
+     "description": "Every streak is done for today.",
+     "color": 1483594,
+     "fields": [
+      {
+       "name": "Still to do",
+       "value": "**0**",
+       "inline": true
+      },
+      {
+       "name": "Done",
+       "value": "**3**",
+       "inline": true
+      },
+      {
+       "name": "Logged today",
+       "value": "🔥 Code\n💪 Gym\n📚 Language practice",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Streaks](https://dashboard.example/dashboard/streaks)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Streaks · Good news"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "vault": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Expiry alert: 3 items",
+     "url": "https://dashboard.example/dashboard/vault",
+     "description": "1 item already expired.",
+     "color": 14427686,
+     "fields": [
+      {
+       "name": "Expired",
+       "value": "**1**",
+       "inline": true
+      },
+      {
+       "name": "Expiring soon",
+       "value": "**2**",
+       "inline": true
+      },
+      {
+       "name": "Already expired",
+       "value": "• **Sample laptop warranty** (tech) · Expired 3 days ago · 2026-12-05",
+       "inline": false
+      },
+      {
+       "name": "Coming up",
+       "value": "• **Example service key** (api\\_key) · Expires in 5 days · 2026-12-13\n• **Made-up card** (card) · Expires in 23 days · 12/26",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Vault](https://dashboard.example/dashboard/vault) · [Inventory](https://dashboard.example/dashboard/inventory)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Vault · Problem"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "reminder": [
+  {
+   "username": "Reminders",
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Appointment: Dentist check-up",
+     "url": "https://dashboard.example/dashboard/reminders",
+     "description": "This is in 27 hours.",
+     "color": 3900150,
+     "fields": [
+      {
+       "name": "When",
+       "value": "**Wed 9 Dec, 10:30**",
+       "inline": true
+      },
+      {
+       "name": "Where",
+       "value": "**1 Example Street, Sampletown**",
+       "inline": true
+      },
+      {
+       "name": "Notes",
+       "value": "Bring the form from the last visit.",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Reminders](https://dashboard.example/dashboard/reminders)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Reminders · Update"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "medication": [
+  {
+   "username": "Medication Reminder",
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Medication: Example eye drops 0.1%",
+     "url": "https://dashboard.example/dashboard/health/medication-reminder",
+     "description": "For Me. This dose is due.",
+     "color": 3900150,
+     "fields": [
+      {
+       "name": "Time",
+       "value": "**08\\:00**",
+       "inline": true
+      },
+      {
+       "name": "Dose",
+       "value": "**1 drop, left eye**",
+       "inline": true
+      },
+      {
+       "name": "Notes",
+       "value": "Wait five minutes before any other drops.",
+       "inline": false
+      },
+      {
+       "name": "Open",
+       "value": "[Medication](https://dashboard.example/dashboard/health/medication-reminder)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Health · Update"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ],
+ "medication-failure": [
+  {
+   "embeds": [
+    {
+     "author": {
+      "name": "Isaac Adjei",
+      "url": "https://dashboard.example/dashboard",
+      "icon_url": "https://brand.preview.invalid/png/favicon-180.png"
+     },
+     "title": "Medication dose failed to deliver",
+     "url": "https://dashboard.example/dashboard/health/medication-reminder",
+     "description": "Every channel failed. The dose was not logged, so the next run tries again.",
+     "color": 14427686,
+     "fields": [
+      {
+       "name": "Medication",
+       "value": "**Example eye drops 0.1% (Me)**",
+       "inline": true
+      },
+      {
+       "name": "Time",
+       "value": "**08\\:00**",
+       "inline": true
+      },
+      {
+       "name": "Tried",
+       "value": "**discord, email**",
+       "inline": true
+      },
+      {
+       "name": "Open",
+       "value": "[Medication](https://dashboard.example/dashboard/health/medication-reminder) · [Ops](https://dashboard.example/dashboard/ops)",
+       "inline": false
+      }
+     ],
+     "thumbnail": {
+      "url": "https://brand.preview.invalid/png/app-icon-512.png"
+     },
+     "footer": {
+      "text": "Health · Problem"
+     },
+     "timestamp": "2026-12-08T08:00:00.000Z"
+    }
+   ],
+   "allowed_mentions": {
+    "parse": []
+   }
+  }
+ ]
+}

@@ -36,6 +36,11 @@ QUERIES = [
     # accessibility work rarely carries an engineering title, so it gets its own passes
     "accessibility intern",
     "digital accessibility graduate",
+    # added December 2026: the other ways these roles are titled
+    "accessibility placement",
+    "accessibility engineer graduate",
+    "assistive technology intern",
+    "inclusive design intern",
 ]
 
 _LINK_RE = re.compile(r'base-card__full-link[^>]*href="([^"]+)"')

@@ -27,7 +27,7 @@ is what the workflow file holds).
 | [prune-control-history](prune-control-history.yml) | Sunday 03:40 UTC, **disabled** | native schedule only | [`prune-control-history.mjs`](../../scripts/prune-control-history.mjs) | Keeps the Ops history tables to 90 days. Disabled until the database needs the room; a manual run is a dry run by default |
 | [daily-alerts](daily-alerts.yml) | 07:00-10:00 | 06:17 + 06:47 + 07:17 + 07:47 | [`daily-alerts.mjs`](../../scripts/daily-alerts.mjs) | Posts university deadlines closing in and library books due back, each to its own channel |
 | [daily-analytics](daily-analytics.yml) | 01:00 | 02:23 + 02:53 | [`daily-analytics.mjs`](../../scripts/daily-analytics.mjs) | Posts a per-page analytics summary (Applications, Posts, Fitness, Music) to each dashboard analytics channel |
-| [recategorise](recategorise.yml) | 05:00 | 06:11 + 06:41 | [`recategorise.py`](../../scripts/recategorise.py) | Re-categorises "Software Engineering" catch-all applications with the AI (idempotent mop-up) |
+| [recategorise](recategorise.yml) | 05:00 | 06:11 + 06:41 | [`recategorise.py`](../../scripts/recategorise.py) | Re-categorises "Software Engineering" catch-all applications with the AI (idempotent mop-up). The backup cron is gated to 06:00-09:59 UK and applies for real; a dispatch is a dry run unless it sends `dry_run` as false. Verified rows are never read or written |
 | [medication-reminders](medication-reminders.yml) | every 15 min | every 30 min | [`medication-reminders.mjs`](../../scripts/medication-reminders.mjs) | Sends due medication reminders to Discord, email or SMS, de-duplicated against a dose log |
 | [reminders](reminders.yml) | every 15 min | every 30 min | [`reminders.mjs`](../../scripts/reminders.mjs) | Sends one-off appointment and meeting reminders at their lead times, stamped so none repeats |
 | [spotify-history](spotify-history.yml) | every 30 min | hourly (:23) | [`spotify-history.mjs`](../../scripts/spotify-history.mjs) | Records my Spotify plays into `listening_history` so the analytics build up real history |
@@ -46,7 +46,7 @@ is what the workflow file holds).
 
 | Workflow | Trigger | Purpose |
 | --- | --- | --- |
-| [ci](ci.yml) | push, PR | Syntax-checks the Python and Node scripts so a broken change cannot land (no build step - the scripts are standalone) |
+| [ci](ci.yml) | push, PR | Compiles the Python in `scripts` and `jobs`, runs the tests in [`tests`](../../tests) and syntax-checks the Node scripts so a broken change cannot land |
 | [gitleaks](gitleaks.yml) | push, PR | Scans for hard-coded secrets |
 | [markdownlint](markdownlint.yml) | push, PR | Lints every markdown file against [`.markdownlint.json`](../../.markdownlint.json) |
 

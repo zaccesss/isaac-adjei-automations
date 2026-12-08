@@ -14,6 +14,8 @@ class RunContext:
     knows whether to insert a new row or refresh the scraper-owned fields of an
     existing one; new_jobs collects the newly inserted student roles for the
     end-of-run Discord alert; ai_calls counts enrichment calls against AI_BUDGET.
+    verified_links and verified_keys hold the rows that have been verified, which the
+    scraper may only stamp as seen.
     """
 
     supabase: object
@@ -24,6 +26,32 @@ class RunContext:
     # instead of inserting a lookalike.
     url_by_bare_key: dict = field(default_factory=dict)
     seen_urls: set = field(default_factory=set)
+    # rows seen this run that can only be stamped by id: a verified row with no link of its own and
+    # the kept row behind a second listing.
+    seen_ids: set = field(default_factory=set)
+    # what the table holds per stored link: id, status, source, whether it is archived or verified,
+    # the row it duplicates and which judgement fields are still empty. insert_job reads this to
+    # leave progressed and verified rows alone and to fill a field only when nothing is stored.
+    rows_by_url: dict = field(default_factory=dict)
+    # the lock: every link (the row's own and the employer's own) and every company+role key of a
+    # row that has been verified, each mapped to how that row is stamped as seen. A match here
+    # means the listing is only ever stamped, never written.
+    verified_links: dict = field(default_factory=dict)
+    verified_keys: dict = field(default_factory=dict)
+    # the same stored rows by id, for the row a second listing points at and for the unarchive pass.
+    rows_by_id: dict = field(default_factory=dict)
+    # the sources that already hold a second listing against each kept row (by the kept row's id):
+    # a source gets one, so a board whose link for a posting changes per visit cannot add a row a run.
+    second_sources: dict = field(default_factory=dict)
+    # company+role keys of scraped rows whose advert has closed. The same title under a new link
+    # is a new advert, unless the new listing says it has closed as well.
+    closed_bare_keys: set = field(default_factory=set)
+    # listings that matched a verified row this run and were left alone.
+    locked_skips: int = 0
+    # whether the table carries the verification columns. Assumed present, so a failed pre-load
+    # still filters every write on verified_at; the pre-load clears it only when the database
+    # itself says the column does not exist.
+    has_lock_columns: bool = True
     new_jobs: list = field(default_factory=list)
     source_stats: list = field(default_factory=list)
     ai_calls: int = 0

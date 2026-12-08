@@ -1,11 +1,13 @@
 """
-One-off backfill: re-categorise existing scraped applications into the correct dashboard tabs using
-the same Groq -> Gemini -> OpenRouter chain the scraper uses. Old rows have no stored description, so
-it categorises from title + company only - still far better than the original regex, which dumped 74%
-of roles into "Software Engineering" and never produced the Hardware or Startups tabs at all.
+Nightly mop-up: re-categorise scraped applications that still sit in the "Software Engineering"
+catch-all, using the same Groq -> Gemini -> OpenRouter chain and the same category list the scraper
+uses. A row gets that catch-all when the scraper had no advert text to read, so this sorts it from
+its title and company. It began as a one-off backfill and stayed on as a daily job.
 
 It keeps the reliable company-based FAANG+/Quant categories, updates ONLY the category column (never
-status, notes, starred, applied_date or any user field) and is safe to re-run. Set
+status, notes, starred, applied_date or any user field) and is safe to re-run. A row that has been
+verified against the employer's own advert (verified_at set) is locked: it is never read here and
+the update itself is filtered on verified_at, so a verified category is never rewritten. Set
 RECATEGORISE_DRY_RUN=1 to preview the changes without writing them.
 
 Env required: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and at least one of GROQ_API_KEY /
@@ -24,7 +26,14 @@ import requests
 # stamps on insert. filters and ai import nothing heavier than requests, so this
 # adds no dependency to the recategorise workflow.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "jobs"))
-from scraper.ai import AI_CATEGORIES as CATEGORIES  # noqa: E402
+from scraper.ai import (  # noqa: E402
+    AI_CATEGORIES as CATEGORIES,
+    CATEGORY_GUIDE,
+    CATEGORY_PROMPT_LIST,
+    _GEMINI_MODEL,
+    _GROQ_MODELS,
+    _OPENROUTER_MODELS,
+)
 from scraper.filters import _FAANG, _QUANT_COMPANIES  # noqa: E402
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip()
@@ -53,15 +62,20 @@ def _headers():
     }
 
 
+# the filter every read and write here carries: scraped rows that have not been verified. It is sent to the
+# database with each request, so a row verified after the list was read is still left alone.
+UNVERIFIED = {"status": "eq.scraped", "verified_at": "is.null"}
+
+
 def fetch_scraped() -> list[dict]:
-    """Read every scraped row, paginating past PostgREST's 1000-row cap."""
+    """Read every unverified scraped row, paginating past PostgREST's 1000-row cap."""
     rows, offset = [], 0
     while True:
         resp = requests.get(
             f"{SUPABASE_URL}/rest/v1/applications",
             params={
                 "select": "id,company,role,category",
-                "status": "eq.scraped",
+                **UNVERIFIED,
                 "order": "id",
                 "limit": 1000,
                 "offset": offset,
@@ -80,7 +94,7 @@ def fetch_scraped() -> list[dict]:
 def update_category(row_id, category: str) -> None:
     resp = requests.patch(
         f"{SUPABASE_URL}/rest/v1/applications",
-        params={"id": f"eq.{row_id}"},
+        params={"id": f"eq.{row_id}", **UNVERIFIED},
         headers=_headers(),
         json={"category": category},
         timeout=30,
@@ -88,17 +102,8 @@ def update_category(row_id, category: str) -> None:
     resp.raise_for_status()
 
 
-# free-tier model ids per provider, most-capable first, verified live against each provider's own
-# catalog. Several per provider (not just one) so a single model being rate-limited or temporarily
-# pulled from the free tier does not fail the whole provider - GitHub Models is gone entirely
-# (retired 2026-07-30), so that provider is dropped rather than pointed at a dead endpoint.
-_GROQ_MODELS = ("llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b")
-_OPENROUTER_MODELS = (
-    "nvidia/nemotron-3-ultra-550b-a55b:free",
-    "inclusionai/ling-3.0-flash:free",
-    "poolside/laguna-s-2.1:free",
-    "poolside/laguna-xs-2.1:free",
-)
+# the model ids come from the scraper's own MODEL LIST block (jobs/scraper/ai.py), so a refresh of the
+# ids there reaches this job too and the two can never call different models.
 
 
 def _try_chat_models(url: str, headers: dict, models: tuple, prompt: str):
@@ -142,7 +147,7 @@ def _call_gemini(prompt: str):
     if not GOOGLE_AI_API_KEY:
         return None
     resp = requests.post(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent",
+        f"https://generativelanguage.googleapis.com/v1beta/models/{_GEMINI_MODEL}:generateContent",
         # the key travels in a header so an exception's URL text can never carry it.
         headers={"x-goog-api-key": GOOGLE_AI_API_KEY},
         json={
@@ -170,12 +175,8 @@ def ai_categorise(batch: list[tuple]) -> dict:
     lines = "\n".join(f"{i}. {role} | {company}" for i, role, company in batch)
     prompt = (
         "Categorise each job below into exactly one of these tabs:\n"
-        '["Accessibility","AI and Machine Learning","Cyber Security","Data Science","DevOps and Infrastructure",'
-        '"Embedded","FAANG+","Hardware","IT","Quant Developer","Software Engineering","Startups",'
-        '"Tech Consulting"]\n'
-        "Accessibility for accessibility, assistive technology or inclusive design roles, Embedded for firmware/FPGA/RTOS/robotics roles, Hardware for circuit/electronics/PCB/chip design, Quant "
-        "Developer for trading or quant roles, Startups for clearly early-stage startup roles, FAANG+ "
-        "only for Google/Meta/Amazon/Apple/Microsoft/Netflix/OpenAI/Anthropic/DeepMind.\n"
+        f"{CATEGORY_PROMPT_LIST}\n"
+        f"{CATEGORY_GUIDE}.\n"
         'Reply with JSON {"results": [{"i": <number>, "category": <tab>}, ...]} covering every job.\n\n'
         f"JOBS (number | role | company):\n{lines}"
     )

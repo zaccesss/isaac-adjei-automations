@@ -9,7 +9,9 @@ never an internship, placement or event, whatever tab it sat in); student-facing
 titles without a specific type term keep their current value.
 
 Only rows with status='scraped' are touched (type is scraper-owned on those; rows
-I have progressed stay exactly as I left them). Ghost rows whose role equals their
+I have progressed stay exactly as I left them). A row that has been verified against
+the employer's own advert (verified_at set) is locked: it is never read here, so it
+is never retyped and never deleted by any of the clean-up switches. Ghost rows whose role equals their
 company (the old parser's failure mode) cannot be retyped because there is no real
 role to recover - they are listed and left alone unless FIX_GHOSTS=1 explicitly
 asks for their deletion.
@@ -22,28 +24,56 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "jobs"))
 
-from supabase import create_client  # noqa: E402
-
 from datetime import datetime, timedelta, timezone  # noqa: E402
 
-from scraper.filters import is_relevant, resolve_type  # noqa: E402
+from scraper.db import UK_ONLY_BOARDS  # noqa: E402
+from scraper.filters import is_relevant, is_student_role, resolve_type  # noqa: E402
 
-SUPABASE_URL = os.environ["SUPABASE_URL"].strip()
-SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"].strip()
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip()
+SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
 DRY_RUN = os.environ.get("DRY_RUN", "1").strip() != "0"
 FIX_GHOSTS = os.environ.get("FIX_GHOSTS", "").strip() == "1"
 FIX_DUPES = os.environ.get("FIX_DUPES", "").strip() == "1"
 PURGE_STALE = os.environ.get("PURGE_STALE", "").strip() == "1"
 
-supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+# the client is made in main(), so the rules above can be imported and tested without a database
+supabase = None
+
+
+def unverified(query):
+    """Narrow a read or a write to scraped rows that have not been verified.
+
+    Every statement in this script goes through here, the deletes included, so the lock is
+    enforced by the database for each one and not only by the list read at the start.
+    """
+    return query.eq("status", "scraped").is_("verified_at", "null")
+
+
+def expected_type(role: str, current: str, source: str) -> str:
+    """The type a scraped row should carry, by the same rule insert_job applies.
+
+    A title with a student signal is typed from the title. A title with none keeps the type its
+    board gave it when that board lists UK student roles only (the Trackr's Events tab holds
+    "Discover Day" and "Decoded: Data at Bloomberg"); from any other source it is a full-time job.
+    """
+    if source in UK_ONLY_BOARDS and not is_student_role(role, None):
+        return current
+    return resolve_type(role, fallback=current)
 
 
 def main():
+    global supabase
+    if supabase is None:
+        if not SUPABASE_URL or not SUPABASE_KEY:
+            sys.exit("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.")
+        from supabase import create_client
+
+        supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
     rows = []
     for start in range(0, 200_000, 1000):
-        res = supabase.table("applications").select(
+        res = unverified(supabase.table("applications").select(
             "id,company,role,type,source,location,last_scraped_at,url"
-        ).eq("status", "scraped").range(start, start + 999).execute()
+        )).range(start, start + 999).execute()
         page = res.data or []
         rows.extend(page)
         if len(page) < 1000:
@@ -59,14 +89,14 @@ def main():
         if role and company and role.lower() == company.lower():
             ghosts.append(r)
             continue
-        expected = resolve_type(role, fallback=current)
+        expected = expected_type(role, current, r.get("source") or "")
         if expected != current:
             print(f"  retype {company} | {role}: {current} -> {expected}")
             retyped += 1
             if not DRY_RUN:
-                supabase.table("applications").update(
+                unverified(supabase.table("applications").update(
                     {"type": expected}
-                ).eq("id", r["id"]).execute()
+                ).eq("id", r["id"])).execute()
 
     print(f"\n{retyped} rows {'would be' if DRY_RUN else ''} retyped")
 
@@ -104,7 +134,7 @@ def main():
         print(f"  dupe: {d['company']} | {d['role']}")
     if dupes and FIX_DUPES and not DRY_RUN:
         for d in dupes:
-            supabase.table("applications").delete().eq("id", d["id"]).execute()
+            unverified(supabase.table("applications").delete().eq("id", d["id"])).execute()
         print(f"deleted {len(dupes)} url-less duplicates (FIX_DUPES=1)")
 
     cutoff = (datetime.now(timezone.utc) - timedelta(days=14)).isoformat()
@@ -116,7 +146,7 @@ def main():
     print(f"\n{len(stale)} rows not seen by any scrape in 14 days (dead listings)")
     if stale and PURGE_STALE and not DRY_RUN:
         for r in stale:
-            supabase.table("applications").delete().eq("id", r["id"]).execute()
+            unverified(supabase.table("applications").delete().eq("id", r["id"])).execute()
         print(f"deleted {len(stale)} stale scraped rows (PURGE_STALE=1) - progressed rows are never touched")
 
     print(f"\n{len(ghosts)} ghost rows (role equals company, unrecoverable):")
@@ -124,7 +154,7 @@ def main():
         print(f"  ghost {g.get('source') or '?'}: {g['company']} | {g['role']}")
     if ghosts and FIX_GHOSTS and not DRY_RUN:
         for g in ghosts:
-            supabase.table("applications").delete().eq("id", g["id"]).execute()
+            unverified(supabase.table("applications").delete().eq("id", g["id"])).execute()
         print(f"deleted {len(ghosts)} ghost rows (FIX_GHOSTS=1)")
     elif ghosts:
         print("ghosts left untouched (set FIX_GHOSTS=1 with DRY_RUN=0 to delete them)")

@@ -8,6 +8,8 @@
 // a workflow_dispatch with TEST_EMAIL or TEST_TO set sends one test message there and exits.
 
 import { guard } from "./lib/report-failure.mjs"
+import { sendCard } from "./lib/discord-format.mjs"
+import { KIND_LABEL, fmtWhen, humanUntil, reminderCard, reminderEmail } from "./lib/messages.mjs"
 
 guard("reminders")
 
@@ -17,7 +19,6 @@ const discordWebhook = process.env.DISCORD_WEBHOOK_REMINDERS
 const resendKey = process.env.RESEND_API_KEY
 // automated mail comes from the automation address, never the personal hello one. Each job names itself
 const fromEmail = "Reminders <automation@isaacadjei.me>"
-const TZ = "Europe/London"
 
 if (!SUPABASE_URL || !SERVICE_KEY) {
   console.error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.")
@@ -38,61 +39,16 @@ async function db(path, opts) {
 const patch = (id, body) =>
   db(`reminders?id=eq.${id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(body) })
 
-const KIND_LABEL = { appointment: "Appointment", meeting: "Meeting", other: "Reminder" }
-const KIND_EMOJI = { appointment: "\u{1F5D3}\u{FE0F}", meeting: "\u{1F465}", other: "\u{1F514}" }
-
-function fmtWhen(iso) {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: TZ,
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(new Date(iso))
-}
-
-// the actual time from now until the event, so the message is right even when the send runs later than the
-// configured lead (a reminder added at the last minute or a delayed cron). Rounded to a friendly unit.
-function humanUntil(ms) {
-  const min = Math.round(ms / 60000)
-  if (min <= 1) return "now"
-  if (min < 90) return `in ${min} minutes`
-  const hours = Math.round(min / 60)
-  if (hours < 36) return `in ${hours} hour${hours === 1 ? "" : "s"}`
-  const days = Math.round(hours / 24)
-  if (days < 14) return `in ${days} day${days === 1 ? "" : "s"}`
-  return `in ${Math.round(days / 7)} week${Math.round(days / 7) === 1 ? "" : "s"}`
-}
-
-async function sendDiscord(content) {
+async function sendDiscord(c) {
   if (!discordWebhook) return false
   // the webhook is shared with the medication job, so each post names its sender
-  const res = await fetch(discordWebhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content, username: "Reminders" }) })
+  const res = await sendCard(discordWebhook, c, "Reminders")
   return res.ok
 }
 
 async function sendEmail(to, r) {
   if (!resendKey || !to) return false
-  const kindLabel = KIND_LABEL[r.kind] || "Reminder"
-  const when = fmtWhen(r.event_at)
-  const until = humanUntil(new Date(r.event_at).getTime() - Date.now())
-  const emoji = KIND_EMOJI[r.kind] || "\u{1F514}"
-  // a general reminder's label is already "Reminder", so it is not said twice
-  const subject = `${kindLabel === "Reminder" ? "Reminder" : `${kindLabel} reminder`}: ${r.title} - ${when}`
-  const html = [
-    `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:0 auto;color:#111">`,
-    `<h2 style="margin:0 0 12px">${emoji} ${kindLabel} ${until}</h2>`,
-    `<p style="font-size:18px;font-weight:600;margin:0 0 6px">${r.title}</p>`,
-    `<p style="font-size:16px;color:#555;margin:0 0 6px">When: ${when}</p>`,
-    r.location ? `<p style="font-size:16px;color:#555;margin:0 0 6px">Where: ${r.location}</p>` : "",
-    r.notes ? `<p style="font-size:14px;color:#777;margin:8px 0 0">${r.notes}</p>` : "",
-    `<hr style="border:none;border-top:1px solid #eee;margin:16px 0" />`,
-    `<p style="font-size:12px;color:#999">Automated reminder.</p>`,
-    `</div>`,
-  ].join("")
-  const text = [`${kindLabel} ${until}.`, ``, r.title, `When: ${when}`, r.location ? `Where: ${r.location}` : "", r.notes || ""].filter(Boolean).join("\n")
+  const { subject, html, text } = reminderEmail(r)
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
@@ -164,17 +120,14 @@ for (const r of rows) {
   const toFire = dueUnfired[0]
   const toSkip = dueUnfired.slice(1)
 
-  const emoji = KIND_EMOJI[r.kind] || "\u{1F514}"
   const kindLabel = KIND_LABEL[r.kind] || "Reminder"
   const when = fmtWhen(r.event_at)
 
   let firedOk = false
   if (now <= eventMs) {
     const until = humanUntil(eventMs - now)
-    const lines = [`When: ${when}`, r.location ? `Where: ${r.location}` : "", r.notes || ""].filter(Boolean).join("\n")
-    const discordBody = `${emoji} **${kindLabel}: ${r.title}** ${until}\n${lines}`
     const smsBody = [`${kindLabel} ${until}: ${r.title}`, `When: ${when}`, r.location ? `Where: ${r.location}` : ""].filter(Boolean).join("\n")
-    if (channels.includes("discord")) firedOk = (await sendDiscord(discordBody)) || firedOk
+    if (channels.includes("discord")) firedOk = (await sendDiscord(reminderCard(r, now))) || firedOk
     if (channels.includes("email")) firedOk = (await sendEmail(r.email, r)) || firedOk
     if (channels.includes("sms")) firedOk = (await sendSms(r.phone, smsBody)) || firedOk
     if (firedOk) {

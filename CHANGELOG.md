@@ -7,6 +7,69 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- One shared card for every Discord message, in Node and Python. Each card has a header with the title, the area and a tone word, one line saying what happened, one compact row of figures, short sections of one item to a row that fold a long list into "and N more" and link buttons. It is sent as Discord's layout components, with an embed as the fallback when Discord refuses them or `DISCORD_CARD_FORM=embed` is set.
+- Links from each card to the dashboard page for its area when `DASHBOARD_URL` is set. Roles and applications link straight to their adverts.
+- An optional logo beside each card's title when `DISCORD_BRAND_BASE` is set. Without it the cards carry no pictures.
+- A shared layout for the reminder and medication emails with a header, a clear button link and a plain-text version.
+- `scripts/preview-messages.mjs`, which builds every message from made-up data and prints them as JSON for a preview page. It sends nothing.
+- Tests for the card, the email layout and every message builder.
+- Rows that have been verified against the employer's own advert (`verified_at` set) are locked. The job scraper, the nightly re-sort and the type fix script only stamp such a row as seen and archive it once it has closed. Every write is also filtered on `verified_at` in the database, so a row verified part way through a run is still left alone. No script deletes one.
+- The same role found on two boards is kept as one row. The more direct link stays on that row. The other listing is stored against it with `duplicate_of` and is never announced as a new job.
+- Events, insight days and spring weeks are kept when the title names technology, engineering or a related field, when the employer is a technology or engineering employer or when the feed lists technology programmes only. The bare word "events" no longer rejects a row that is itself an event. The day an event runs is stored in `event_date` when the source gives it. An event that has already run is not stored.
+- Two more hiring systems are read: Teamtailor's jobs feed and Pinpoint's postings feed.
+- 78 more UK employers, each checked live through the endpoint its source reads and matched to the employer before it was added:
+  - Accessibility: AbilityNet, RNIB, Everway (the company Texthelp became) and Siteimprove.
+  - Public-sector technology and research: UK Atomic Energy Authority, Connected Places Catapult, Made Tech, Zaizi, Transform, Opencast, AND Digital, PA Consulting and Amiqus.
+  - Semiconductors, electronics and hardware: Pragmatic Semiconductor, Nordic Semiconductor, Oxford Ionics, Roku, Ceres, 42 Technology, Marshall Group, Automata, myenergi, Kensa, Pod Point, Field and Oxford Metrics.
+  - Engineering, automotive, aerospace and space: Assystem, Rotork, Sagentia Innovation, Cosworth, Lotus Cars, Aston Martin F1, Hybrid Air Vehicles, Cambridge Aerospace, Open Cosmos and Spire Global.
+  - Security: NCC Group, Immersive, Panaseer and Ravelin.
+  - Software, data and AI around the UK: Speechmatics, PolyAI, Redgate, Gearset, Frontier Developments, Rockstar Games, Healx, Cambridge Cognition, Cambridge Intelligence, Hadean, Acturis, Intercity Technology, 3 Sided Cube, Auto Trader, Kaluza, OVO Energy, Accurx, ZOE, Aveni, Signal AI, Sylvera, Beamery, Moonpig, Zuto, CityFibre and Three UK.
+  - Graduate technology programmes: Sparta Global, Kubrick Group and mthree.
+  - Financial technology: Form3, Modulr, Dojo, Codat, TrueLayer, Zego, Freetrade, Griffin and Smart Pension.
+- More accessibility search phrases for the LinkedIn, Adzuna and Reed searches.
+- Two more sources that need no login: Step's opportunity search (placements and internships at small and medium UK firms) and the UKESF scholarship scheme's employer pages (electronics placements, with who may apply kept in the notes). Each request is spaced out, UKESF is read twice a week and both are capped.
+- Rows that did not come from the scraper (a source named in `OUTSIDE_SOURCES` or one starting `agent:` or `import:`) are never archived for going unseen and never relabelled by a refresh. They are archived once their deadline has passed.
+- Tests for the lock on every write path, the refresh and category rules, events, second listings, unarchiving and the new feeds. Whole runs are tested against a stand-in that keeps the table and applies every filter and write. CI now compiles `jobs` and runs the tests on every push and pull request.
+
+### Changed
+
+- The new roles alert is grouped by type with the priority places first in each group. A big run is split across several cards so every role keeps its link.
+- Daily analytics, deadline, library, coding, routine, streak, expiry, reminder and medication messages all use the shared card. So do the failure reports and the note for skipped job sources.
+- Text from a table row or a job listing is escaped in every message, so it cannot turn into a link, a mention or formatting. No card can ping anyone.
+- A reminder of the "deadline" kind is labelled Deadline.
+- A refresh of a scraped row writes what the source itself states. A field that was worked out (category, CV and cover letter answers, sponsorship, pay, work mode and dates) is filled only while it is empty. A row that has been progressed by hand is never changed.
+- The category read from an advert is kept when a new row is stored. It used to be replaced by the title rule at once.
+- The category list is held in one place and matches the dashboard's tabs. The advert reader and the title rule both answer from it, so "Startups" and "Other Engineering" are valid in both.
+- The nightly re-sort takes its category list and its model ids from the scraper package. The ids sit in one marked block in `jobs/scraper/ai.py`.
+- SmartRecruiters employers have every UK posting read, not only the first hundred of all their postings.
+- The Workable reader spaces its requests and tries a rate-limited employer once more.
+- A second listing of a role is left out of the Vitafolio feed.
+- A source gets one second listing per row, so a board that gives one posting a new link on every visit no longer adds a row a run. The row that is shown takes the dates its second listing states: an empty date is filled and a closing date the source itself states can move later.
+- Once a row has closed (deadline passed or the advert found closed), the same title under a new link is stored as a new advert. This holds for a verified row too: its company and role stand for it only while it is live. Its own links are still only stamped.
+- A row hidden by hand gains no visible twin when another board lists the same role.
+- A scraped row whose advert was found closed is archived whether or not it has been verified.
+- A link that is not a web address is never stored.
+- Adzuna adverts are stored under the advert's own link without its tracking parameters.
+- Marshmallow and Oxa are read from Ashby, where they now publish.
+
+### Fixed
+
+- A failed post of the skipped-sources note no longer prints the error text, which could include the webhook address.
+- The Trackr source had been reading nothing since its API began wrapping the programme list in an object. It reads both shapes now.
+- RateMyPlacement moved to a new address and its old type filter returned the whole board for every type. Each type is read from its own route and its dates are read in the form the board now sends.
+- Trackr programmes that share one careers page no longer overwrite one another. Each keeps a row of its own.
+- The browser job stamps the rows it saw. Roles that only its boards carry were being archived as stale after 14 days while still listed.
+- A role that was archived for going unseen comes back when it is listed again, unless its deadline has passed.
+- A listing whose address only changed shape moves its stored row to the new address. Trackr rows stored before each programme had its own link are moved, not doubled.
+- The alert carries the employer's link when a role is first seen on a board and then on the employer's own site in the same run.
+- A start day that states its own year is no longer pushed a year on when it falls before the deadline.
+- Eightfold roles accepted through their department take the department's type.
+- Rows read from an employer's own careers site carry a source and are stamped as seen.
+- A student role accepted through its department ("University Recruiting") is no longer stored as a full-time job.
+- The four descriptions of the re-sort's schedule now match its workflow.
+
 ## [0.5.0] - 2026-12-06
 
 ### Changed

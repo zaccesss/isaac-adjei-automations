@@ -1,0 +1,1566 @@
+{
+  "about": "The same cases for the Node card (scripts/lib/discord-format.mjs) and the Python card (scripts/lib/discord_format.py). Both test suites build each input in both forms, the embed and the layout components, and compare them with the output written here, so the two cannot drift apart. Every value is made up.",
+  "text": [
+    {
+      "fn": "safe",
+      "in": "[x](https://evil.example) @everyone **b** <@1> `c` #chan",
+      "max": 150,
+      "out": "\\[x\\]\\(https\\://evil.example\\) \\@everyone \\*\\*b\\*\\* \\<\\@1\\> \\`c\\` \\#chan"
+    },
+    {
+      "fn": "safe",
+      "in": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_tail",
+      "max": 120,
+      "out": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\_"
+    },
+    {
+      "fn": "safe",
+      "in": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx🎉tail",
+      "max": 100,
+      "out": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx🎉"
+    },
+    {
+      "fn": "safe",
+      "in": "Engineer\n- fake line\r\n1. x\t y  z",
+      "max": 150,
+      "out": "Engineer - fake line 1. x y z"
+    },
+    {
+      "fn": "safe",
+      "in": "back\\slash",
+      "max": 150,
+      "out": "back\\\\slash"
+    },
+    {
+      "fn": "text",
+      "in": "  first\r\nsecond *bold*\n",
+      "max": 900,
+      "out": "first\nsecond \\*bold\\*"
+    },
+    {
+      "fn": "link",
+      "in": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_tail",
+      "url": "https://example.com/x(1)",
+      "max": 120,
+      "out": "[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\_](https://example.com/x%281%29)"
+    },
+    {
+      "fn": "link",
+      "in": "Acme",
+      "url": "javascript:alert(1)",
+      "max": 150,
+      "out": "Acme"
+    },
+    {
+      "fn": "link",
+      "in": "Acme",
+      "url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "max": 150,
+      "out": "Acme"
+    }
+  ],
+  "cards": [
+    {
+      "name": "plain card, nothing set",
+      "card": {
+        "title": "Title",
+        "summary": "One line.",
+        "tone": "warn",
+        "stats": [
+          [
+            "A",
+            1
+          ],
+          [
+            "B",
+            "2"
+          ]
+        ],
+        "sections": [
+          [
+            "List",
+            [
+              "one",
+              "",
+              "two"
+            ]
+          ],
+          [
+            "Empty",
+            []
+          ]
+        ],
+        "links": [
+          [
+            "Page",
+            "https://example.com/p"
+          ],
+          [
+            "Gone",
+            null
+          ]
+        ],
+        "area": "Area"
+      },
+      "embed": {
+        "author": {
+          "name": "Isaac Adjei"
+        },
+        "title": "Title",
+        "description": "One line.\n\nA **1** · B **2**",
+        "color": 14251782,
+        "fields": [
+          {
+            "name": "List",
+            "value": "one\ntwo",
+            "inline": false
+          },
+          {
+            "name": "Open",
+            "value": "[Page](https://example.com/p)",
+            "inline": false
+          }
+        ],
+        "footer": {
+          "text": "Area · Needs you"
+        }
+      },
+      "components": [
+        {
+          "type": 17,
+          "accent_color": 14251782,
+          "components": [
+            {
+              "type": 10,
+              "content": "## Title\n-# Area · Needs you · <t:1796716800:f>"
+            },
+            {
+              "type": 10,
+              "content": "One line."
+            },
+            {
+              "type": 10,
+              "content": "A **1** · B **2**"
+            },
+            {
+              "type": 14,
+              "divider": true,
+              "spacing": 2
+            },
+            {
+              "type": 10,
+              "content": "**List**\none\ntwo"
+            },
+            {
+              "type": 14,
+              "divider": true,
+              "spacing": 2
+            },
+            {
+              "type": 1,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 5,
+                  "label": "Page",
+                  "url": "https://example.com/p"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "brand and dashboard set, with the banner",
+      "env": {
+        "DISCORD_BRAND_BASE": "https://cdn.example/brand/",
+        "DISCORD_BRAND_BANNER": "png/banner.png",
+        "DASHBOARD_URL": "https://dash.example/dashboard/"
+      },
+      "card": {
+        "title": "Morning",
+        "url": "https://dash.example/dashboard/habits",
+        "summary": "S",
+        "tone": "good",
+        "stats": [
+          [
+            "Habits",
+            3
+          ]
+        ],
+        "sections": [
+          [
+            "Checklist",
+            [
+              "one",
+              "two"
+            ]
+          ]
+        ],
+        "links": [
+          [
+            "Habits",
+            "https://dash.example/dashboard/habits"
+          ]
+        ],
+        "area": "Routine",
+        "banner": true
+      },
+      "embed": {
+        "author": {
+          "name": "Isaac Adjei",
+          "url": "https://dash.example/dashboard",
+          "icon_url": "https://cdn.example/brand/png/favicon-180.png"
+        },
+        "title": "Morning",
+        "url": "https://dash.example/dashboard/habits",
+        "description": "S\n\nHabits **3**",
+        "color": 1483594,
+        "fields": [
+          {
+            "name": "Checklist",
+            "value": "one\ntwo",
+            "inline": false
+          },
+          {
+            "name": "Open",
+            "value": "[Habits](https://dash.example/dashboard/habits)",
+            "inline": false
+          }
+        ],
+        "thumbnail": {
+          "url": "https://cdn.example/brand/png/app-icon-512.png"
+        },
+        "image": {
+          "url": "https://cdn.example/brand/png/banner.png"
+        },
+        "footer": {
+          "text": "Routine · Good news"
+        }
+      },
+      "components": [
+        {
+          "type": 17,
+          "accent_color": 1483594,
+          "components": [
+            {
+              "type": 12,
+              "items": [
+                {
+                  "media": {
+                    "url": "https://cdn.example/brand/png/banner.png"
+                  },
+                  "description": "Isaac Adjei script mark on a dark navy band"
+                }
+              ]
+            },
+            {
+              "type": 9,
+              "components": [
+                {
+                  "type": 10,
+                  "content": "## Morning\n-# Routine · Good news · <t:1796716800:f>"
+                },
+                {
+                  "type": 10,
+                  "content": "S"
+                }
+              ],
+              "accessory": {
+                "type": 11,
+                "media": {
+                  "url": "https://cdn.example/brand/png/app-icon-512.png"
+                },
+                "description": "Isaac Adjei logo"
+              }
+            },
+            {
+              "type": 10,
+              "content": "Habits **3**"
+            },
+            {
+              "type": 14,
+              "divider": true,
+              "spacing": 2
+            },
+            {
+              "type": 10,
+              "content": "**Checklist**\none\ntwo"
+            },
+            {
+              "type": 14,
+              "divider": true,
+              "spacing": 2
+            },
+            {
+              "type": 1,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 5,
+                  "label": "Habits",
+                  "url": "https://dash.example/dashboard/habits"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "thumbnail left out, unknown tone",
+      "env": {
+        "DISCORD_BRAND_BASE": "https://cdn.example/brand"
+      },
+      "card": {
+        "title": "T",
+        "tone": "sparkly",
+        "thumbnail": false
+      },
+      "embed": {
+        "author": {
+          "name": "Isaac Adjei",
+          "icon_url": "https://cdn.example/brand/png/favicon-180.png"
+        },
+        "title": "T",
+        "description": null,
+        "color": 5732571,
+        "fields": [],
+        "footer": {
+          "text": "Update"
+        }
+      },
+      "components": [
+        {
+          "type": 17,
+          "accent_color": 5732571,
+          "components": [
+            {
+              "type": 10,
+              "content": "## T\n-# Update · <t:1796716800:f>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a long list shows four lines and counts the rest",
+      "card": {
+        "title": "Deadlines",
+        "tone": "bad",
+        "stats": [
+          [
+            "Overdue",
+            30
+          ]
+        ],
+        "sections": [
+          [
+            "Due next",
+            [
+              "• **Item 0** · a made-up line long enough to fill a field after a while",
+              "• **Item 1** · a made-up line long enough to fill a field after a while",
+              "• **Item 2** · a made-up line long enough to fill a field after a while",
+              "• **Item 3** · a made-up line long enough to fill a field after a while",
+              "• **Item 4** · a made-up line long enough to fill a field after a while",
+              "• **Item 5** · a made-up line long enough to fill a field after a while",
+              "• **Item 6** · a made-up line long enough to fill a field after a while",
+              "• **Item 7** · a made-up line long enough to fill a field after a while",
+              "• **Item 8** · a made-up line long enough to fill a field after a while",
+              "• **Item 9** · a made-up line long enough to fill a field after a while",
+              "• **Item 10** · a made-up line long enough to fill a field after a while",
+              "• **Item 11** · a made-up line long enough to fill a field after a while",
+              "• **Item 12** · a made-up line long enough to fill a field after a while",
+              "• **Item 13** · a made-up line long enough to fill a field after a while",
+              "• **Item 14** · a made-up line long enough to fill a field after a while",
+              "• **Item 15** · a made-up line long enough to fill a field after a while",
+              "• **Item 16** · a made-up line long enough to fill a field after a while",
+              "• **Item 17** · a made-up line long enough to fill a field after a while",
+              "• **Item 18** · a made-up line long enough to fill a field after a while",
+              "• **Item 19** · a made-up line long enough to fill a field after a while",
+              "• **Item 20** · a made-up line long enough to fill a field after a while",
+              "• **Item 21** · a made-up line long enough to fill a field after a while",
+              "• **Item 22** · a made-up line long enough to fill a field after a while",
+              "• **Item 23** · a made-up line long enough to fill a field after a while",
+              "• **Item 24** · a made-up line long enough to fill a field after a while",
+              "• **Item 25** · a made-up line long enough to fill a field after a while",
+              "• **Item 26** · a made-up line long enough to fill a field after a while",
+              "• **Item 27** · a made-up line long enough to fill a field after a while",
+              "• **Item 28** · a made-up line long enough to fill a field after a while",
+              "• **Item 29** · a made-up line long enough to fill a field after a while"
+            ]
+          ]
+        ],
+        "area": "University"
+      },
+      "embed": {
+        "author": {
+          "name": "Isaac Adjei"
+        },
+        "title": "Deadlines",
+        "description": "Overdue **30**",
+        "color": 14427686,
+        "fields": [
+          {
+            "name": "Due next",
+            "value": "• **Item 0** · a made-up line long enough to fill a field after a while\n• **Item 1** · a made-up line long enough to fill a field after a while\n• **Item 2** · a made-up line long enough to fill a field after a while\n-# and 27 more",
+            "inline": false
+          }
+        ],
+        "footer": {
+          "text": "University · Problem"
+        }
+      },
+      "components": [
+        {
+          "type": 17,
+          "accent_color": 14427686,
+          "components": [
+            {
+              "type": 10,
+              "content": "## Deadlines\n-# University · Problem · <t:1796716800:f>"
+            },
+            {
+              "type": 10,
+              "content": "Overdue **30**"
+            },
+            {
+              "type": 14,
+              "divider": true,
+              "spacing": 2
+            },
+            {
+              "type": 10,
+              "content": "**Due next**\n• **Item 0** · a made-up line long enough to fill a field after a while\n• **Item 1** · a made-up line long enough to fill a field after a while\n• **Item 2** · a made-up line long enough to fill a field after a while\n-# and 27 more"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a very long list with the banner still fits one card",
+      "env": {
+        "DISCORD_BRAND_BASE": "https://cdn.example/brand",
+        "DISCORD_BRAND_BANNER": "png/banner.png"
+      },
+      "card": {
+        "title": "Big",
+        "summary": "Sum.",
+        "tone": "info",
+        "stats": [
+          [
+            "Count",
+            160
+          ]
+        ],
+        "sections": [
+          [
+            "First",
+            [
+              "• **Item 0** · a made-up line long enough to fill a field after a while",
+              "• **Item 1** · a made-up line long enough to fill a field after a while",
+              "• **Item 2** · a made-up line long enough to fill a field after a while",
+              "• **Item 3** · a made-up line long enough to fill a field after a while",
+              "• **Item 4** · a made-up line long enough to fill a field after a while",
+              "• **Item 5** · a made-up line long enough to fill a field after a while",
+              "• **Item 6** · a made-up line long enough to fill a field after a while",
+              "• **Item 7** · a made-up line long enough to fill a field after a while",
+              "• **Item 8** · a made-up line long enough to fill a field after a while",
+              "• **Item 9** · a made-up line long enough to fill a field after a while",
+              "• **Item 10** · a made-up line long enough to fill a field after a while",
+              "• **Item 11** · a made-up line long enough to fill a field after a while",
+              "• **Item 12** · a made-up line long enough to fill a field after a while",
+              "• **Item 13** · a made-up line long enough to fill a field after a while",
+              "• **Item 14** · a made-up line long enough to fill a field after a while",
+              "• **Item 15** · a made-up line long enough to fill a field after a while",
+              "• **Item 16** · a made-up line long enough to fill a field after a while",
+              "• **Item 17** · a made-up line long enough to fill a field after a while",
+              "• **Item 18** · a made-up line long enough to fill a field after a while",
+              "• **Item 19** · a made-up line long enough to fill a field after a while",
+              "• **Item 20** · a made-up line long enough to fill a field after a while",
+              "• **Item 21** · a made-up line long enough to fill a field after a while",
+              "• **Item 22** · a made-up line long enough to fill a field after a while",
+              "• **Item 23** · a made-up line long enough to fill a field after a while",
+              "• **Item 24** · a made-up line long enough to fill a field after a while",
+              "• **Item 25** · a made-up line long enough to fill a field after a while",
+              "• **Item 26** · a made-up line long enough to fill a field after a while",
+              "• **Item 27** · a made-up line long enough to fill a field after a while",
+              "• **Item 28** · a made-up line long enough to fill a field after a while",
+              "• **Item 29** · a made-up line long enough to fill a field after a while",
+              "• **Item 30** · a made-up line long enough to fill a field after a while",
+              "• **Item 31** · a made-up line long enough to fill a field after a while",
+              "• **Item 32** · a made-up line long enough to fill a field after a while",
+              "• **Item 33** · a made-up line long enough to fill a field after a while",
+              "• **Item 34** · a made-up line long enough to fill a field after a while",
+              "• **Item 35** · a made-up line long enough to fill a field after a while",
+              "• **Item 36** · a made-up line long enough to fill a field after a while",
+              "• **Item 37** · a made-up line long enough to fill a field after a while",
+              "• **Item 38** · a made-up line long enough to fill a field after a while",
+              "• **Item 39** · a made-up line long enough to fill a field after a while",
+              "• **Item 40** · a made-up line long enough to fill a field after a while",
+              "• **Item 41** · a made-up line long enough to fill a field after a while",
+              "• **Item 42** · a made-up line long enough to fill a field after a while",
+              "• **Item 43** · a made-up line long enough to fill a field after a while",
+              "• **Item 44** · a made-up line long enough to fill a field after a while",
+              "• **Item 45** · a made-up line long enough to fill a field after a while",
+              "• **Item 46** · a made-up line long enough to fill a field after a while",
+              "• **Item 47** · a made-up line long enough to fill a field after a while",
+              "• **Item 48** · a made-up line long enough to fill a field after a while",
+              "• **Item 49** · a made-up line long enough to fill a field after a while",
+              "• **Item 50** · a made-up line long enough to fill a field after a while",
+              "• **Item 51** · a made-up line long enough to fill a field after a while",
+              "• **Item 52** · a made-up line long enough to fill a field after a while",
+              "• **Item 53** · a made-up line long enough to fill a field after a while",
+              "• **Item 54** · a made-up line long enough to fill a field after a while",
+              "• **Item 55** · a made-up line long enough to fill a field after a while",
+              "• **Item 56** · a made-up line long enough to fill a field after a while",
+              "• **Item 57** · a made-up line long enough to fill a field after a while",
+              "• **Item 58** · a made-up line long enough to fill a field after a while",
+              "• **Item 59** · a made-up line long enough to fill a field after a while",
+              "• **Item 60** · a made-up line long enough to fill a field after a while",
+              "• **Item 61** · a made-up line long enough to fill a field after a while",
+              "• **Item 62** · a made-up line long enough to fill a field after a while",
+              "• **Item 63** · a made-up line long enough to fill a field after a while",
+              "• **Item 64** · a made-up line long enough to fill a field after a while",
+              "• **Item 65** · a made-up line long enough to fill a field after a while",
+              "• **Item 66** · a made-up line long enough to fill a field after a while",
+              "• **Item 67** · a made-up line long enough to fill a field after a while",
+              "• **Item 68** · a made-up line long enough to fill a field after a while",
+              "• **Item 69** · a made-up line long enough to fill a field after a while",
+              "• **Item 70** · a made-up line long enough to fill a field after a while",
+              "• **Item 71** · a made-up line long enough to fill a field after a while",
+              "• **Item 72** · a made-up line long enough to fill a field after a while",
+              "• **Item 73** · a made-up line long enough to fill a field after a while",
+              "• **Item 74** · a made-up line long enough to fill a field after a while",
+              "• **Item 75** · a made-up line long enough to fill a field after a while",
+              "• **Item 76** · a made-up line long enough to fill a field after a while",
+              "• **Item 77** · a made-up line long enough to fill a field after a while",
+              "• **Item 78** · a made-up line long enough to fill a field after a while",
+              "• **Item 79** · a made-up line long enough to fill a field after a while",
+              "• **Item 80** · a made-up line long enough to fill a field after a while",
+              "• **Item 81** · a made-up line long enough to fill a field after a while",
+              "• **Item 82** · a made-up line long enough to fill a field after a while",
+              "• **Item 83** · a made-up line long enough to fill a field after a while",
+              "• **Item 84** · a made-up line long enough to fill a field after a while",
+              "• **Item 85** · a made-up line long enough to fill a field after a while",
+              "• **Item 86** · a made-up line long enough to fill a field after a while",
+              "• **Item 87** · a made-up line long enough to fill a field after a while",
+              "• **Item 88** · a made-up line long enough to fill a field after a while",
+              "• **Item 89** · a made-up line long enough to fill a field after a while"
+            ]
+          ],
+          [
+            "Second",
+            [
+              "• **Item 90** · a made-up line long enough to fill a field after a while",
+              "• **Item 91** · a made-up line long enough to fill a field after a while",
+              "• **Item 92** · a made-up line long enough to fill a field after a while",
+              "• **Item 93** · a made-up line long enough to fill a field after a while",
+              "• **Item 94** · a made-up line long enough to fill a field after a while",
+              "• **Item 95** · a made-up line long enough to fill a field after a while",
+              "• **Item 96** · a made-up line long enough to fill a field after a while",
+              "• **Item 97** · a made-up line long enough to fill a field after a while",
+              "• **Item 98** · a made-up line long enough to fill a field after a while",
+              "• **Item 99** · a made-up line long enough to fill a field after a while",
+              "• **Item 100** · a made-up line long enough to fill a field after a while",
+              "• **Item 101** · a made-up line long enough to fill a field after a while",
+              "• **Item 102** · a made-up line long enough to fill a field after a while",
+              "• **Item 103** · a made-up line long enough to fill a field after a while",
+              "• **Item 104** · a made-up line long enough to fill a field after a while",
+              "• **Item 105** · a made-up line long enough to fill a field after a while",
+              "• **Item 106** · a made-up line long enough to fill a field after a while",
+              "• **Item 107** · a made-up line long enough to fill a field after a while",
+              "• **Item 108** · a made-up line long enough to fill a field after a while",
+              "• **Item 109** · a made-up line long enough to fill a field after a while",
+              "• **Item 110** · a made-up line long enough to fill a field after a while",
+              "• **Item 111** · a made-up line long enough to fill a field after a while",
+              "• **Item 112** · a made-up line long enough to fill a field after a while",
+              "• **Item 113** · a made-up line long enough to fill a field after a while",
+              "• **Item 114** · a made-up line long enough to fill a field after a while",
+              "• **Item 115** · a made-up line long enough to fill a field after a while",
+              "• **Item 116** · a made-up line long enough to fill a field after a while",
+              "• **Item 117** · a made-up line long enough to fill a field after a while",
+              "• **Item 118** · a made-up line long enough to fill a field after a while",
+              "• **Item 119** · a made-up line long enough to fill a field after a while",
+              "• **Item 120** · a made-up line long enough to fill a field after a while",
+              "• **Item 121** · a made-up line long enough to fill a field after a while",
+              "• **Item 122** · a made-up line long enough to fill a field after a while",
+              "• **Item 123** · a made-up line long enough to fill a field after a while",
+              "• **Item 124** · a made-up line long enough to fill a field after a while",
+              "• **Item 125** · a made-up line long enough to fill a field after a while",
+              "• **Item 126** · a made-up line long enough to fill a field after a while",
+              "• **Item 127** · a made-up line long enough to fill a field after a while",
+              "• **Item 128** · a made-up line long enough to fill a field after a while",
+              "• **Item 129** · a made-up line long enough to fill a field after a while",
+              "• **Item 130** · a made-up line long enough to fill a field after a while",
+              "• **Item 131** · a made-up line long enough to fill a field after a while",
+              "• **Item 132** · a made-up line long enough to fill a field after a while",
+              "• **Item 133** · a made-up line long enough to fill a field after a while",
+              "• **Item 134** · a made-up line long enough to fill a field after a while",
+              "• **Item 135** · a made-up line long enough to fill a field after a while",
+              "• **Item 136** · a made-up line long enough to fill a field after a while",
+              "• **Item 137** · a made-up line long enough to fill a field after a while",
+              "• **Item 138** · a made-up line long enough to fill a field after a while",
+              "• **Item 139** · a made-up line long enough to fill a field after a while",
+              "• **Item 140** · a made-up line long enough to fill a field after a while",
+              "• **Item 141** · a made-up line long enough to fill a field after a while",
+              "• **Item 142** · a made-up line long enough to fill a field after a while",
+              "• **Item 143** · a made-up line long enough to fill a field after a while",
+              "• **Item 144** · a made-up line long enough to fill a field after a while",
+              "• **Item 145** · a made-up line long enough to fill a field after a while",
+              "• **Item 146** · a made-up line long enough to fill a field after a while",
+              "• **Item 147** · a made-up line long enough to fill a field after a while",
+              "• **Item 148** · a made-up line long enough to fill a field after a while",
+              "• **Item 149** · a made-up line long enough to fill a field after a while",
+              "• **Item 150** · a made-up line long enough to fill a field after a while",
+              "• **Item 151** · a made-up line long enough to fill a field after a while",
+              "• **Item 152** · a made-up line long enough to fill a field after a while",
+              "• **Item 153** · a made-up line long enough to fill a field after a while",
+              "• **Item 154** · a made-up line long enough to fill a field after a while",
+              "• **Item 155** · a made-up line long enough to fill a field after a while",
+              "• **Item 156** · a made-up line long enough to fill a field after a while",
+              "• **Item 157** · a made-up line long enough to fill a field after a while",
+              "• **Item 158** · a made-up line long enough to fill a field after a while",
+              "• **Item 159** · a made-up line long enough to fill a field after a while"
+            ]
+          ]
+        ],
+        "links": [
+          [
+            "Page",
+            "https://example.com/p"
+          ]
+        ],
+        "area": "Area",
+        "banner": true
+      },
+      "embed": {
+        "author": {
+          "name": "Isaac Adjei",
+          "icon_url": "https://cdn.example/brand/png/favicon-180.png"
+        },
+        "title": "Big",
+        "description": "Sum.\n\nCount **160**",
+        "color": 5732571,
+        "fields": [
+          {
+            "name": "First",
+            "value": "• **Item 0** · a made-up line long enough to fill a field after a while\n• **Item 1** · a made-up line long enough to fill a field after a while\n• **Item 2** · a made-up line long enough to fill a field after a while\n-# and 87 more",
+            "inline": false
+          },
+          {
+            "name": "Second",
+            "value": "• **Item 90** · a made-up line long enough to fill a field after a while\n• **Item 91** · a made-up line long enough to fill a field after a while\n• **Item 92** · a made-up line long enough to fill a field after a while\n-# and 67 more",
+            "inline": false
+          },
+          {
+            "name": "Open",
+            "value": "[Page](https://example.com/p)",
+            "inline": false
+          }
+        ],
+        "thumbnail": {
+          "url": "https://cdn.example/brand/png/app-icon-512.png"
+        },
+        "image": {
+          "url": "https://cdn.example/brand/png/banner.png"
+        },
+        "footer": {
+          "text": "Area · Update"
+        }
+      },
+      "components": [
+        {
+          "type": 17,
+          "accent_color": 5732571,
+          "components": [
+            {
+              "type": 12,
+              "items": [
+                {
+                  "media": {
+                    "url": "https://cdn.example/brand/png/banner.png"
+                  },
+                  "description": "Isaac Adjei script mark on a dark navy band"
+                }
+              ]
+            },
+            {
+              "type": 9,
+              "components": [
+                {
+                  "type": 10,
+                  "content": "## Big\n-# Area · Update · <t:1796716800:f>"
+                },
+                {
+                  "type": 10,
+                  "content": "Sum."
+                }
+              ],
+              "accessory": {
+                "type": 11,
+                "media": {
+                  "url": "https://cdn.example/brand/png/app-icon-512.png"
+                },
+                "description": "Isaac Adjei logo"
+              }
+            },
+            {
+              "type": 10,
+              "content": "Count **160**"
+            },
+            {
+              "type": 14,
+              "divider": true,
+              "spacing": 2
+            },
+            {
+              "type": 10,
+              "content": "**First**\n• **Item 0** · a made-up line long enough to fill a field after a while\n• **Item 1** · a made-up line long enough to fill a field after a while\n• **Item 2** · a made-up line long enough to fill a field after a while\n-# and 87 more"
+            },
+            {
+              "type": 14,
+              "divider": true,
+              "spacing": 1
+            },
+            {
+              "type": 10,
+              "content": "**Second**\n• **Item 90** · a made-up line long enough to fill a field after a while\n• **Item 91** · a made-up line long enough to fill a field after a while\n• **Item 92** · a made-up line long enough to fill a field after a while\n-# and 67 more"
+            },
+            {
+              "type": 14,
+              "divider": true,
+              "spacing": 2
+            },
+            {
+              "type": 1,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 5,
+                  "label": "Page",
+                  "url": "https://example.com/p"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "limits: long title, summary and names are cut",
+      "card": {
+        "title": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+        "summary": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+        "tone": "quiet",
+        "stats": [
+          [
+            "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+            "v"
+          ]
+        ],
+        "sections": [
+          [
+            "Long line",
+            [
+              "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            ]
+          ]
+        ],
+        "area": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "embed": {
+        "author": {
+          "name": "Isaac Adjei"
+        },
+        "title": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt…",
+        "description": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss…\n\nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn… **v**",
+        "color": 6583435,
+        "fields": [
+          {
+            "name": "Long line",
+            "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+            "inline": false
+          }
+        ],
+        "footer": {
+          "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa · Routine"
+        }
+      },
+      "components": [
+        {
+          "type": 17,
+          "accent_color": 6583435,
+          "components": [
+            {
+              "type": 10,
+              "content": "## ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt…\n-# aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa · Routine · <t:1796716800:f>"
+            },
+            {
+              "type": 10,
+              "content": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss…"
+            },
+            {
+              "type": 10,
+              "content": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn… **v**"
+            },
+            {
+              "type": 14,
+              "divider": true,
+              "spacing": 2
+            },
+            {
+              "type": 10,
+              "content": "**Long line**\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a section that asks for more lines, a caller's own closing note and six figures",
+      "env": {
+        "DASHBOARD_URL": "https://dash.example/dashboard"
+      },
+      "card": {
+        "title": "Listings",
+        "summary": "The list is the answer here.",
+        "tone": "info",
+        "stats": [
+          [
+            "A",
+            1
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "C",
+            3
+          ],
+          [
+            "D",
+            4
+          ],
+          [
+            "E",
+            5
+          ],
+          [
+            "F",
+            6
+          ],
+          [
+            "G",
+            7
+          ]
+        ],
+        "sections": [
+          [
+            "Rows",
+            [
+              "- **Item 0** · a made-up line long enough to fill a block after a while",
+              "- **Item 1** · a made-up line long enough to fill a block after a while",
+              "- **Item 2** · a made-up line long enough to fill a block after a while",
+              "- **Item 3** · a made-up line long enough to fill a block after a while",
+              "- **Item 4** · a made-up line long enough to fill a block after a while",
+              "- **Item 5** · a made-up line long enough to fill a block after a while",
+              "- **Item 6** · a made-up line long enough to fill a block after a while",
+              "- **Item 7** · a made-up line long enough to fill a block after a while",
+              "- **Item 8** · a made-up line long enough to fill a block after a while",
+              "- **Item 9** · a made-up line long enough to fill a block after a while",
+              "- **Item 10** · a made-up line long enough to fill a block after a while",
+              "- **Item 11** · a made-up line long enough to fill a block after a while",
+              "- **Item 12** · a made-up line long enough to fill a block after a while",
+              "- **Item 13** · a made-up line long enough to fill a block after a while"
+            ],
+            10
+          ],
+          [
+            "Counted",
+            [
+              "- one",
+              "- two",
+              "plus 5 more"
+            ]
+          ],
+          [
+            "Free text",
+            [
+              "first line\nsecond line"
+            ]
+          ]
+        ],
+        "links": [
+          [
+            "One",
+            "https://dash.example/dashboard/one"
+          ],
+          [
+            "Two",
+            "https://dash.example/dashboard/two"
+          ],
+          [
+            "No address",
+            null
+          ],
+          [
+            "Three",
+            "https://dash.example/dashboard/three"
+          ],
+          [
+            "Four",
+            "https://dash.example/dashboard/four"
+          ],
+          [
+            "Five",
+            "https://dash.example/dashboard/five"
+          ]
+        ],
+        "area": "Applications"
+      },
+      "embed": {
+        "author": {
+          "name": "Isaac Adjei",
+          "url": "https://dash.example/dashboard"
+        },
+        "title": "Listings",
+        "description": "The list is the answer here.\n\nA **1** · B **2** · C **3**\nD **4** · E **5** · F **6**",
+        "color": 5732571,
+        "fields": [
+          {
+            "name": "Rows",
+            "value": "- **Item 0** · a made-up line long enough to fill a block after a while\n- **Item 1** · a made-up line long enough to fill a block after a while\n- **Item 2** · a made-up line long enough to fill a block after a while\n- **Item 3** · a made-up line long enough to fill a block after a while\n- **Item 4** · a made-up line long enough to fill a block after a while\n- **Item 5** · a made-up line long enough to fill a block after a while\n- **Item 6** · a made-up line long enough to fill a block after a while\n- **Item 7** · a made-up line long enough to fill a block after a while\n- **Item 8** · a made-up line long enough to fill a block after a while\n- **Item 9** · a made-up line long enough to fill a block after a while\n-# and 4 more",
+            "inline": false
+          },
+          {
+            "name": "Counted",
+            "value": "- one\n- two\n-# and 5 more",
+            "inline": false
+          },
+          {
+            "name": "Free text",
+            "value": "first line\nsecond line",
+            "inline": false
+          },
+          {
+            "name": "Open",
+            "value": "[One](https://dash.example/dashboard/one) · [Two](https://dash.example/dashboard/two) · [Three](https://dash.example/dashboard/three) · [Four](https://dash.example/dashboard/four)",
+            "inline": false
+          }
+        ],
+        "footer": {
+          "text": "Applications · Update"
+        }
+      },
+      "components": [
+        {
+          "type": 17,
+          "accent_color": 5732571,
+          "components": [
+            {
+              "type": 10,
+              "content": "## Listings\n-# Applications · Update · <t:1796716800:f>"
+            },
+            {
+              "type": 10,
+              "content": "The list is the answer here."
+            },
+            {
+              "type": 10,
+              "content": "A **1** · B **2** · C **3**\nD **4** · E **5** · F **6**"
+            },
+            {
+              "type": 14,
+              "divider": true,
+              "spacing": 2
+            },
+            {
+              "type": 10,
+              "content": "**Rows**\n- **Item 0** · a made-up line long enough to fill a block after a while\n- **Item 1** · a made-up line long enough to fill a block after a while\n- **Item 2** · a made-up line long enough to fill a block after a while\n- **Item 3** · a made-up line long enough to fill a block after a while\n- **Item 4** · a made-up line long enough to fill a block after a while\n- **Item 5** · a made-up line long enough to fill a block after a while\n- **Item 6** · a made-up line long enough to fill a block after a while\n- **Item 7** · a made-up line long enough to fill a block after a while\n- **Item 8** · a made-up line long enough to fill a block after a while\n- **Item 9** · a made-up line long enough to fill a block after a while\n-# and 4 more"
+            },
+            {
+              "type": 14,
+              "divider": true,
+              "spacing": 1
+            },
+            {
+              "type": 10,
+              "content": "**Counted**\n- one\n- two\n-# and 5 more"
+            },
+            {
+              "type": 14,
+              "divider": true,
+              "spacing": 1
+            },
+            {
+              "type": 10,
+              "content": "**Free text**\nfirst line\nsecond line"
+            },
+            {
+              "type": 14,
+              "divider": true,
+              "spacing": 2
+            },
+            {
+              "type": 1,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 5,
+                  "label": "One",
+                  "url": "https://dash.example/dashboard/one"
+                },
+                {
+                  "type": 2,
+                  "style": 5,
+                  "label": "Two",
+                  "url": "https://dash.example/dashboard/two"
+                },
+                {
+                  "type": 2,
+                  "style": 5,
+                  "label": "Three",
+                  "url": "https://dash.example/dashboard/three"
+                },
+                {
+                  "type": 2,
+                  "style": 5,
+                  "label": "Four",
+                  "url": "https://dash.example/dashboard/four"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "so many sections that they fold into one text block",
+      "env": {
+        "DISCORD_BRAND_BASE": "https://cdn.example/brand"
+      },
+      "card": {
+        "title": "Many",
+        "tone": "quiet",
+        "sections": [
+          [
+            "S0",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S1",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S2",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S3",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S4",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S5",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S6",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S7",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S8",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S9",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S10",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S11",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S12",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S13",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S14",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S15",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S16",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S17",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S18",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S19",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S20",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S21",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S22",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S23",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S24",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S25",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S26",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S27",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S28",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S29",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S30",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S31",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S32",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S33",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S34",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S35",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S36",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S37",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S38",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S39",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S40",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S41",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S42",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S43",
+            [
+              "- a",
+              "- b"
+            ]
+          ],
+          [
+            "S44",
+            [
+              "- a",
+              "- b"
+            ]
+          ]
+        ],
+        "links": [
+          [
+            "Page",
+            "https://example.com/p"
+          ]
+        ],
+        "area": "Area"
+      },
+      "embed": {
+        "author": {
+          "name": "Isaac Adjei",
+          "icon_url": "https://cdn.example/brand/png/favicon-180.png"
+        },
+        "title": "Many",
+        "description": null,
+        "color": 6583435,
+        "fields": [
+          {
+            "name": "S0",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S1",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S2",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S3",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S4",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S5",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S6",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S7",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S8",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S9",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S10",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S11",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S12",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S13",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S14",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S15",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S16",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S17",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S18",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S19",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S20",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S21",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S22",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "S23",
+            "value": "- a\n- b",
+            "inline": false
+          },
+          {
+            "name": "Open",
+            "value": "[Page](https://example.com/p)",
+            "inline": false
+          }
+        ],
+        "thumbnail": {
+          "url": "https://cdn.example/brand/png/app-icon-512.png"
+        },
+        "footer": {
+          "text": "Area · Routine"
+        }
+      },
+      "components": [
+        {
+          "type": 17,
+          "accent_color": 6583435,
+          "components": [
+            {
+              "type": 9,
+              "components": [
+                {
+                  "type": 10,
+                  "content": "## Many\n-# Area · Routine · <t:1796716800:f>"
+                }
+              ],
+              "accessory": {
+                "type": 11,
+                "media": {
+                  "url": "https://cdn.example/brand/png/app-icon-512.png"
+                },
+                "description": "Isaac Adjei logo"
+              }
+            },
+            {
+              "type": 14,
+              "divider": true,
+              "spacing": 2
+            },
+            {
+              "type": 10,
+              "content": "**S0**\n- a\n- b\n\n**S1**\n- a\n- b\n\n**S2**\n- a\n- b\n\n**S3**\n- a\n- b\n\n**S4**\n- a\n- b\n\n**S5**\n- a\n- b\n\n**S6**\n- a\n- b\n\n**S7**\n- a\n- b\n\n**S8**\n- a\n- b\n\n**S9**\n- a\n- b\n\n**S10**\n- a\n- b\n\n**S11**\n- a\n- b\n\n**S12**\n- a\n- b\n\n**S13**\n- a\n- b\n\n**S14**\n- a\n- b\n\n**S15**\n- a\n- b\n\n**S16**\n- a\n- b\n\n**S17**\n- a\n- b\n\n**S18**\n- a\n- b\n\n**S19**\n- a\n- b\n\n**S20**\n- a\n- b\n\n**S21**\n- a\n- b\n\n**S22**\n- a\n- b\n\n**S23**\n- a\n- b\n\n**S24**\n- a\n- b\n\n**S25**\n- a\n- b\n\n**S26**\n- a\n- b\n\n**S27**\n- a\n- b\n\n**S28**\n- a\n- b\n\n**S29**\n- a\n- b\n\n**S30**\n- a\n- b\n\n**S31**\n- a\n- b\n\n**S32**\n- a\n- b\n\n**S33**\n- a\n- b\n\n**S34**\n- a\n- b\n\n**S35**\n- a\n- b\n\n**S36**\n- a\n- b\n\n**S37**\n- a\n- b\n\n**S38**\n- a\n- b\n\n**S39**\n- a\n- b\n\n**S40**\n- a\n- b\n\n**S41**\n- a\n- b\n\n**S42**\n- a\n- b\n\n**S43**\n- a\n- b\n\n**S44**\n- a\n- b"
+            },
+            {
+              "type": 14,
+              "divider": true,
+              "spacing": 2
+            },
+            {
+              "type": 1,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 5,
+                  "label": "Page",
+                  "url": "https://example.com/p"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
