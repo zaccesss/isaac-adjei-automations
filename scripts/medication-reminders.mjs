@@ -6,6 +6,8 @@
 // a workflow_dispatch with TEST_TO set sends one test SMS to that number and exits.
 
 import { guard } from "./lib/report-failure.mjs"
+import { sendCard } from "./lib/discord-format.mjs"
+import { medicationCard, medicationEmail, medicationFailureCard } from "./lib/messages.mjs"
 
 guard("medication-reminders")
 
@@ -47,28 +49,16 @@ const toMin = (t) => {
   return h * 60 + m
 }
 
-async function sendDiscord(content) {
+async function sendDiscord(c) {
   if (!discordWebhook) return false
   // the webhook is shared with the reminders job, so each post names its sender
-  const res = await fetch(discordWebhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content, username: "Medication Reminder" }) })
+  const res = await sendCard(discordWebhook, c, "Medication Reminder")
   return res.ok
 }
 
 async function sendEmail(to, r, t) {
   if (!resendKey || !to) return false
-  const subject = `Medication reminder: ${r.name} at ${t}`
-  const html = [
-    `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:0 auto;color:#111">`,
-    `<h2 style="margin:0 0 12px">\u{1F48A} Time for your medication</h2>`,
-    `<p style="font-size:18px;font-weight:600;margin:0 0 6px">${r.name}</p>`,
-    r.dose ? `<p style="font-size:16px;margin:0 0 6px">${r.dose}</p>` : "",
-    `<p style="font-size:16px;color:#555;margin:0 0 6px">Time: ${t}</p>`,
-    r.notes ? `<p style="font-size:14px;color:#777;margin:8px 0 0">${r.notes}</p>` : "",
-    `<hr style="border:none;border-top:1px solid #eee;margin:16px 0" />`,
-    `<p style="font-size:12px;color:#999">Automated reminder. Take care.</p>`,
-    `</div>`,
-  ].join("")
-  const text = [`Time for your medication.`, ``, r.name, r.dose || "", `Time: ${t}`, r.notes || ""].filter(Boolean).join("\n")
+  const { subject, html, text } = medicationEmail(r, t)
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
@@ -85,12 +75,11 @@ async function sendEmail(to, r, t) {
 async function alertDeliveryFailure(r, t, channels) {
   const webhook = process.env.DISCORD_WEBHOOK_ERRORS
   if (!webhook) return
-  const tried = channels.length ? channels.join(", ") : "no channels configured"
-  const content = `\u{1F534} **Medication dose failed to deliver**\n${r.name}${r.label ? ` - ${r.label}` : ""} at ${t}\nTried: ${tried} - all failed. The dose was not logged, so the next run will retry.`
   try {
-    await fetch(webhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content }) })
+    await sendCard(webhook, medicationFailureCard(r, t, channels))
   } catch (e) {
-    console.error("could not post medication delivery failure to #errors:", e?.message || e)
+    // only the kind of error is printed: its message can repeat the webhook address and run logs are public
+    console.error("could not post medication delivery failure to #errors:", e?.name || "error")
   }
 }
 
@@ -149,10 +138,8 @@ for (const r of reminders) {
     if (dup && dup.length > 0) continue
 
     const smsBody = [`\u{1F48A} ${r.name}${r.label ? ` - ${r.label}` : ""}`, r.dose ? `Dose: ${r.dose}` : "", `Time: ${t}`, r.notes || ""].filter(Boolean).join("\n")
-    const discordBody = `\u{1F48A} **${r.name}**${r.label ? ` - ${r.label}` : ""}\n${[r.dose ? `Dose: ${r.dose}` : "", `Time: ${t}`, r.notes || ""].filter(Boolean).join("\n")}`
-
     let anyOk = false
-    if (channels.includes("discord")) anyOk = (await sendDiscord(discordBody)) || anyOk
+    if (channels.includes("discord")) anyOk = (await sendDiscord(medicationCard(r, t))) || anyOk
     if (channels.includes("email")) anyOk = (await sendEmail(emailTo, r, t)) || anyOk
     if (channels.includes("sms")) anyOk = (await sendSms(phoneTo, smsBody)) || anyOk
 

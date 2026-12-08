@@ -10,6 +10,8 @@
 
 import { londonHour, alreadyRanToday } from "./lib/uk-cron.mjs"
 import { guard } from "./lib/report-failure.mjs"
+import { sendCard } from "./lib/discord-format.mjs"
+import { routineCard } from "./lib/messages.mjs"
 
 guard("routine")
 
@@ -73,39 +75,14 @@ if (slot === "pm" && pendingHabits.length === 0 && pendingStreaks.length === 0) 
   process.exit(0)
 }
 
-const line = (name, done) => `${done ? "✅" : "⬜"} ${name}`
-let content
-if (slot === "am") {
-  const habitList = habits.length ? habits.map((h) => line(h.name, habitDone.has(h.id))).join("\n") : "_none set_"
-  const streakList = streaks.length ? streaks.map((s) => line(s.name, streakDone.has(s.id))).join("\n") : "_none set_"
-  content = [
-    "☀️ **Good morning - today's checklist**",
-    "",
-    "**Habits**",
-    habitList,
-    "",
-    "**Streaks**",
-    streakList,
-    "",
-    "Mark them off with `/habit done`, `/streak log` or on the dashboard.",
-  ].join("\n")
-} else {
-  const sections = []
-  if (pendingHabits.length) sections.push("**Habits**", pendingHabits.map((h) => line(h.name, false)).join("\n"), "")
-  if (pendingStreaks.length) sections.push("**Streaks**", pendingStreaks.map((s) => line(s.name, false)).join("\n"), "")
-  content = [
-    "🌙 **Evening check - still unlogged today**",
-    "",
-    ...sections,
-    "There is still time - mark them off with `/habit done`, `/streak log` or on the dashboard.",
-  ].join("\n")
-}
-
-const res = await fetch(webhook, {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ content }),
-})
+const res = await sendCard(
+  webhook,
+  routineCard({
+    slot,
+    habits: habits.map((h) => ({ name: h.name, done: habitDone.has(h.id) })),
+    streaks: streaks.map((s) => ({ name: s.name, done: streakDone.has(s.id) })),
+  }),
+)
 if (!res.ok) {
   console.error("Discord post failed:", res.status, await res.text())
   process.exit(1)

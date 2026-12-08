@@ -4,6 +4,8 @@
 // webhook and is skipped when that webhook is not set, so a channel can be added without touching the others. Node only.
 import { alreadyRanToday, londonDate } from "./lib/uk-cron.mjs"
 import { guard } from "./lib/report-failure.mjs"
+import { sendCard } from "./lib/discord-format.mjs"
+import { deadlinesCard, libraryCard } from "./lib/messages.mjs"
 
 guard("daily-alerts")
 
@@ -25,8 +27,8 @@ async function get(path) {
   return res.json()
 }
 
-async function post(url, embed) {
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ embeds: [{ ...embed, timestamp: new Date().toISOString() }] }) })
+async function post(url, c) {
+  const res = await sendCard(url, c)
   if (!res.ok) throw new Error(`Discord webhook failed: ${res.status}`)
 }
 
@@ -43,26 +45,14 @@ function isReminderDay(days) {
   return overdue <= 7 || overdue % 14 === 0
 }
 
-function dueLabel(days) {
-  if (days < 0) return `Overdue by ${-days} day${days === -1 ? "" : "s"}`
-  return days === 0 ? "Due today" : days === 1 ? "Due tomorrow" : `Due in ${days} days`
-}
-
 async function deadlines(today) {
   if (!HOOKS.deadlines) return console.log("deadlines: no webhook set, skipping")
   const rows = await get("uni_deadlines?select=title,type,due_date,weight_pct,status&status=in.(not_started,in_progress)&order=due_date.asc&limit=200")
   const due = rows.map((r) => ({ ...r, days: daysUntil(r.due_date, today) })).filter((r) => isReminderDay(r.days))
   if (!due.length) return console.log("deadlines: nothing due at a reminder point")
   if (await alreadyRanToday("daily-deadlines")) return console.log("deadlines: already sent today")
-  const fields = due.map((r) => ({
-    name: r.title,
-    value: `${dueLabel(r.days)} (${r.type}${r.weight_pct ? `, ${r.weight_pct}%` : ""})`,
-  }))
-  const overdue = due.filter((r) => r.days < 0).length
-  const parts = [overdue && `${overdue} overdue`, due.length - overdue && `${due.length - overdue} coming up`].filter(Boolean)
-  const title = `Deadlines - ${parts.join(", ")}`
-  // discord allows 25 fields per embed; open deadlines are ordered by date, so the oldest overdue ones come first
-  await post(HOOKS.deadlines, { title, color: due.some((r) => r.days <= 1) ? 0xe74c3c : 0xf39c12, fields: fields.slice(0, 25) })
+  // the card lists the overdue ones first; open deadlines arrive ordered by date, so the oldest lead
+  await post(HOOKS.deadlines, deadlinesCard({ due }))
   // run logs are public, so only the count is printed
   console.log(`deadlines: sent ${due.length}`)
 }
@@ -73,11 +63,7 @@ async function library(today) {
   const due = rows.map((r) => ({ ...r, days: daysUntil(r.due_date, today) })).filter((r) => r.days <= 3)
   if (!due.length) return console.log("library: nothing due back soon")
   if (await alreadyRanToday("daily-library")) return console.log("library: already sent today")
-  const fields = due.map((r) => ({
-    name: r.title,
-    value: r.days < 0 ? `Overdue by ${Math.abs(r.days)} day${r.days === -1 ? "" : "s"}` : r.days === 0 ? "Due back today" : `Due back in ${r.days} day${r.days === 1 ? "" : "s"}`,
-  }))
-  await post(HOOKS.library, { title: `Library - ${due.length} book${due.length === 1 ? "" : "s"} to return`, color: due.some((r) => r.days <= 0) ? 0xe74c3c : 0xf39c12, fields })
+  await post(HOOKS.library, libraryCard({ due }))
   console.log(`library: sent ${due.length}`)
 }
 

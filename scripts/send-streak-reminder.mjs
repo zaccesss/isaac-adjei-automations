@@ -4,6 +4,8 @@
 // Node only.
 import { alreadyRanToday, londonHour } from "./lib/uk-cron.mjs"
 import { guard } from "./lib/report-failure.mjs"
+import { sendCard } from "./lib/discord-format.mjs"
+import { streakCard } from "./lib/messages.mjs"
 
 guard("streak-reminder")
 
@@ -65,43 +67,6 @@ const dateLabel = new Date().toLocaleDateString("en-GB", {
   month: "long",
 })
 
-let description
-let color
-const fields = []
-
-if (pending.length === 0) {
-  description = "All streaks done for today - great work! Keep the momentum going. \u{1F389}"
-  color = 0x22c55e
-} else {
-  description =
-    slot === "am"
-      ? `You have **${pending.length}** streak${pending.length === 1 ? "" : "s"} left to complete today. Don't break the chain!`
-      : `**${pending.length}** streak${pending.length === 1 ? " is" : "s are"} still unlogged today - there is still time to keep the chain alive.`
-  color = 0xf59e0b
-  fields.push({
-    name: "Still to do",
-    value: pending.map((s) => `${s.icon} ${s.name}`).join("\n"),
-    inline: true,
-  })
-}
-
-if (done.length > 0) {
-  fields.push({
-    name: done.length === streaks.length ? "All done ✅" : "Completed",
-    value: done.map((s) => `${s.icon} ${s.name}`).join("\n"),
-    inline: true,
-  })
-}
-
-const embed = {
-  title: slot === "am" ? `☀️ Morning streak check - ${dateLabel}` : `🌙 Evening streak check - ${dateLabel}`,
-  description,
-  color,
-  fields,
-  footer: { text: "Streaks" },
-  timestamp: new Date().toISOString(),
-}
-
 // belt-and-braces: a run that GitHub delayed into the target window cannot double-post (FORCE
 // bypasses). Each slot claims its own day, so the morning and evening checks both send.
 if (await alreadyRanToday(`streak-reminder-${slot}`)) {
@@ -109,11 +74,7 @@ if (await alreadyRanToday(`streak-reminder-${slot}`)) {
   process.exit(0)
 }
 
-const res = await fetch(webhookUrl, {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ embeds: [embed] }),
-})
+const res = await sendCard(webhookUrl, streakCard({ slot, dateLabel, pending, done }))
 
 if (!res.ok) {
   const text = await res.text()

@@ -57,7 +57,8 @@ def scrape_personio(ctx, host: str, company_name: str) -> int:
             if insert_job(ctx, {
                 "company":  company_name,
                 "role":     title,
-                "type":     resolve_type(title),
+                "type":     resolve_type(title, dept_names=depts),
+                "dept_names": depts,
                 "url":      job_url,
                 "location": location,
                 "source":   "Personio",

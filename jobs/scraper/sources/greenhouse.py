@@ -108,7 +108,8 @@ def scrape_greenhouse(
                     if insert_job(ctx, {
                         "company":              company_name,
                         "role":                 title,
-                        "type":                 resolve_type(title),
+                        "type":                 resolve_type(title, dept_names=dept_names),
+                        "dept_names":           dept_names,
                         "url":                  job_url,
                         "location":             location,
                         "source":               "Greenhouse",
@@ -125,7 +126,10 @@ def scrape_greenhouse(
                 if insert_job(ctx, {
                     "company":              company_name,
                     "role":                 title,
-                    "type":                 resolve_type(title),
+                    # a role kept only through its department ("University Recruiting") takes the
+                    # department's type, so it is never filed as a full-time job
+                    "type":                 resolve_type(title, dept_names=dept_names),
+                    "dept_names":           dept_names,
                     "url":                  job_url,
                     "location":             location,
                     "source":               "Greenhouse",

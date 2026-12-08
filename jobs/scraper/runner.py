@@ -41,11 +41,17 @@ def main():
 
     # refresh last_scraped_at for everything seen this run, without touching any
     # user-set field. The scraper never deletes rows, so this is purely a freshness
-    # stamp. It runs in the api and all modes only, exactly where the old main
-    # left it.
+    # stamp. Both jobs stamp what they saw: the browser job used to skip this, so a
+    # role only its boards carry (Gradcracker, Bright Network, Prospects, TARGETjobs)
+    # was never stamped and was archived as stale after 14 days while still listed.
+    db.refresh_seen_timestamps(ctx)
+    # archiving stays with the api job (and a combined run) so the two parallel jobs
+    # never both sweep the table; it reads the stamps, so one sweep a day is enough.
     if config.SCRAPER_MODE in ("api", "all"):
-        db.refresh_seen_timestamps(ctx)
         db.archive_stale(ctx)
+
+    if ctx.locked_skips:
+        print(f"Left alone: {ctx.locked_skips} listings that belong to verified rows (stamped as seen only).")
 
     if ctx.gate_rejects:
         print("Kept off the dashboard: " + ", ".join(f"{n} {why}" for why, n in sorted(ctx.gate_rejects.items())))

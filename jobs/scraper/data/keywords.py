@@ -62,6 +62,10 @@ EVENT_TERMS = [
     # below still catch the real events.
     "networking event", "networking evening", "coding workshop",
     "insight workshop", "technology workshop", "virtual event", "online event",
+    # the names employers give a short visit or talk for students, added December 2026 so these are
+    # filed as events instead of falling through as untyped roles
+    "insight session", "insight sessions", "taster day", "taster session", "open evening",
+    "discovery evening", "careers event", "tech talk", "webinar",
 ]
 
 # combined flat list for quick is_student_role checks

@@ -195,6 +195,25 @@ GREENHOUSE_COMPANIES = [
     # a UKESF partner (atomic force microscopy, Abingdon), added November 2026 and
     # checked live; capped and guarded as a newer source
     ("infinitesima", "Infinitesima"),
+    # added December 2026 to widen coverage beyond the largest firms. Each slug was read live through
+    # the endpoint this source uses and matched to the employer by the name the board returns and by
+    # a UK office among its roles
+    # accessibility and assistive technology (Everway is the company Texthelp became)
+    ("everway", "Everway"),
+    # hardware, quantum, space and embedded
+    ("oxionics", "Oxford Ionics"),
+    ("spire", "Spire Global"),
+    ("roku", "Roku"),
+    # software, AI and games outside the largest firms
+    ("speechmatics", "Speechmatics"),
+    ("polyai", "PolyAI"),
+    ("rockstargames", "Rockstar Games"),
+    ("autotrader", "Auto Trader"),
+    ("ovoenergy", "OVO Energy"),
+    ("mthree", "mthree"),
+    ("form3", "Form3"),
+    ("modulrfinance", "Modulr"),
+    ("dojo", "Dojo"),
 ]
 
 # Lever slugs confirmed to return HTTP 200 with real listings.
@@ -215,6 +234,14 @@ LEVER_COMPANIES = [
     ("shieldai", "Shield AI"),
     ("matillion", "Matillion"),
     ("farfetch", "Farfetch"),
+    # added December 2026 to widen coverage beyond the largest firms. Each slug was read live through
+    # the endpoint this source uses and matched to the employer by its job links and its UK offices
+    # Siteimprove builds accessibility testing software; Opencast builds public-sector services
+    ("siteimprove", "Siteimprove"),
+    ("opencast", "Opencast"),
+    ("frontier", "Frontier Developments"),
+    ("healx", "Healx"),
+    ("moonpig", "Moonpig"),
 ]
 
 # (ashby_slug, display_name) - confirmed against live API.
@@ -298,6 +325,31 @@ ASHBY_COMPANIES = [
     ("duffel", "Duffel"),
     ("elliptic", "Elliptic"),
     ("zilch", "Zilch"),
+    # added December 2026 to widen coverage beyond the largest firms. Each slug was read live through
+    # the endpoint this source uses. The board returns no employer name of its own, so each was matched
+    # by its job links and by UK offices among its roles
+    # engineering, hardware and autonomy. Oxa and Marshmallow moved here from Workable, where their
+    # boards now sit empty
+    ("cambridge-aerospace", "Cambridge Aerospace"),
+    ("oxa", "Oxa"),
+    ("kaluza", "Kaluza"),
+    # security, health and developer tools around the UK (Bristol, Cambridge, Belfast, Edinburgh)
+    ("immersivelabs", "Immersive"),
+    ("red-gate", "Redgate"),
+    ("gearset", "Gearset"),
+    ("accurx", "Accurx"),
+    ("zoe", "ZOE"),
+    ("aveni", "Aveni"),
+    ("signal-ai", "Signal AI"),
+    ("sylvera", "Sylvera"),
+    ("beamery", "Beamery"),
+    ("sparta-global", "Sparta Global"),
+    ("codat", "Codat"),
+    ("truelayer", "TrueLayer"),
+    ("marshmallow", "Marshmallow"),
+    ("zego", "Zego"),
+    ("freetrade", "Freetrade"),
+    ("griffin", "Griffin"),
 ]
 
 # SmartRecruiters, rebuilt July 2026 after a full live sweep: every one of the 26
@@ -320,17 +372,14 @@ EIGHTFOLD_COMPANIES = [
 # (slug, display_name) for the Workable widget API - the UK deep-tech startups
 # that never post on the big boards: defence AI (Arondite), satcom terminals
 # (ALL.SPACE), power electronics (IONATE), education hardware (Micro:bit).
-# every slug probed live July 2026; a tenant with zero openings today
-# (Marshmallow, Oxa) stays because the probe costs one request and their
-# student roles appear seasonally.
+# every slug probed live July 2026. Marshmallow and Oxa left this list in December 2026:
+# both now publish through Ashby and their boards here sit empty.
 WORKABLE_COMPANIES = [
     ("arondite",                         "Arondite"),
     ("allspace",                         "ALL.SPACE"),
     ("ionate",                           "IONATE"),
     ("micro-bit-educational-foundation", "Micro:bit Foundation"),
     ("homey",                            "Homey"),
-    ("marshmallow",                      "Marshmallow"),
-    ("oxa",                              "Oxa"),
     # added October 2026, each checked live against its job board
     ("starling-bank", "Starling Bank"),
     ("universalquantum", "Universal Quantum"),
@@ -343,6 +392,10 @@ WORKABLE_COMPANIES = [
     ("habitat-energy", "Habitat Energy"),
     # added November 2026, checked live; capped and guarded as a newer source
     ("raspberrypi", "Raspberry Pi"),
+    # added December 2026: two accessibility charities whose own digital teams hire. Each account was
+    # read live and matched by the name it returns; neither had an opening on the day it was checked
+    ("abilitynet", "AbilityNet"),
+    ("rnib", "RNIB"),
 ]
 
 # (slug, display_name) for the Recruitee offers API, probed live July 2026:
@@ -356,6 +409,9 @@ RECRUITEE_COMPANIES = [
     ("getchip",         "Chip"),
     ("citymapper",      "Citymapper"),
     ("zeelo",           "Zeelo"),
+    # added December 2026, each read live and matched by the company name its offers carry
+    ("acturis",         "Acturis"),
+    ("3sidedcube",      "3 Sided Cube"),
 ]
 
 # (feed_host, display_name) for the Personio XML feed. Quantum Motion is a
@@ -363,6 +419,55 @@ RECRUITEE_COMPANIES = [
 # exactly the kind of UK deep-tech hardware employer the list is for.
 PERSONIO_COMPANIES = [
     ("quantummotion.jobs.personio.com", "Quantum Motion"),
+    # added December 2026, read live: an Edinburgh civic technology company
+    ("amiqus.jobs.personio.com", "Amiqus"),
+]
+
+# (subdomain, display_name) for the Pinpoint postings feed at {subdomain}.pinpointhq.com/postings.json.
+# Pinpoint answers an unknown subdomain with a made-up demo board (the same placeholder roles in London,
+# New York and Paris), so a slug counts as checked only when its postings are the employer's own.
+PINPOINT_COMPANIES = [
+    # public-sector technology consultancies and research bodies
+    ("made-tech", "Made Tech"),
+    ("zaizi", "Zaizi"),
+    ("transformuk", "Transform"),
+    ("and-digital", "AND Digital"),
+    ("cpcatapult", "Connected Places Catapult"),
+    # engineering, space, security and energy hardware
+    ("sagentia", "Sagentia Innovation"),
+    ("oxfordmetrics", "Oxford Metrics"),
+    ("open-cosmos", "Open Cosmos"),
+    ("astonmartinf1", "Aston Martin F1"),
+    ("nccgroup", "NCC Group"),
+    ("pod-point", "Pod Point"),
+    ("field", "Field"),
+    ("ravelin", "Ravelin"),
+]
+
+# (subdomain, display_name) for the Teamtailor jobs feed at {subdomain}.teamtailor.com/jobs.rss. The
+# feed's own channel title names the employer, which is how each slug here was matched to it.
+TEAMTAILOR_COMPANIES = [
+    # semiconductors, electronics and engineering hardware
+    ("pragmaticsemi", "Pragmatic Semiconductor"),
+    ("nordicsemiconductor", "Nordic Semiconductor"),
+    ("cerespower", "Ceres"),
+    ("42t", "42 Technology"),
+    ("cosworth", "Cosworth"),
+    ("lotuscars", "Lotus Cars"),
+    ("hybridairvehicles", "Hybrid Air Vehicles"),
+    ("marshallgroup", "Marshall Group"),
+    ("automata", "Automata"),
+    ("myenergi", "myenergi"),
+    ("kensa", "Kensa"),
+    # software, data and security
+    ("hadean", "Hadean"),
+    ("panaseer", "Panaseer"),
+    ("cambridgecognition", "Cambridge Cognition"),
+    ("cambridge-intelligence", "Cambridge Intelligence"),
+    ("intercitytechnology", "Intercity Technology"),
+    ("kubrickgroup", "Kubrick Group"),
+    ("smartpension", "Smart Pension"),
+    ("zuto", "Zuto"),
 ]
 
 # (careers_host, display_name) for the Jibe/iCIMS careers API. AMD's UK site
@@ -386,4 +491,48 @@ SMARTRECRUITERS_COMPANIES = [
     ("WilliamsRacing", "Williams Racing"),
     ("LegalAndGeneral", "Legal & General"),
     ("Endava", "Endava"),
+    # added December 2026, each read live and matched by the company name its postings carry:
+    # public-sector fusion research, engineering consultancies, industrial engineering and telecoms
+    ("ukatomicenergyauthority", "UK Atomic Energy Authority"),
+    ("PAConsulting", "PA Consulting"),
+    ("Assystem", "Assystem"),
+    ("Rotork", "Rotork"),
+    ("cityfibre", "CityFibre"),
+    ("three-uk", "Three UK"),
 ]
+
+
+# ─── TECH AND ENGINEERING EMPLOYERS ─────────────────────────────────────────
+
+# the priority names that are followed for their technology programmes but are not technology or
+# engineering employers themselves. An event from one of these needs a technology word in its title
+# ("Technology Spring Insight"): a bank's "Spring Week" is a banking event more often than not.
+_NOT_TECH_BY_NAME = {
+    "goldman sachs", "morgan stanley", "jpmorgan", "jp morgan", "barclays", "hsbc", "natwest", "lloyds",
+    "standard chartered", "deloitte", "pwc", "nhs", "civil service", "hmrc", "block", "square", "linear",
+    "wise", "elastic", "notion", "cursor", "aurora", "cruise", "kong", "envoy", "harness", "bandwidth",
+    "mythic", "sig", "imc", "figure", "planet", "nothing", "tide", "chip", "ultra", "visa", "railway",
+    "ramp", "loom", "neon", "faculty", "homey", "applied", "lattice", "field", "transform", "griffin",
+    "immersive", "ceres", "zoe", "dojo",
+}
+
+
+def _tech_employer_names() -> frozenset:
+    """Every employer on a board list plus the priority names, lower-cased, for the event check.
+
+    An employer is on these lists because its technology or engineering roles are tracked, so an
+    insight day or spring week it runs is kept even when the title names no discipline. Names that
+    are also everyday words ("Block", "Linear", "Wise") are left out so a different employer whose
+    name merely contains one is not mistaken for them; their own boards still reach the gate through
+    a title word.
+    """
+    names = set(PRIORITY_COMPANIES)
+    for board in (GREENHOUSE_COMPANIES, LEVER_COMPANIES, ASHBY_COMPANIES, WORKABLE_COMPANIES,
+                  RECRUITEE_COMPANIES, PERSONIO_COMPANIES, JIBE_COMPANIES, SMARTRECRUITERS_COMPANIES,
+                  PINPOINT_COMPANIES, TEAMTAILOR_COMPANIES):
+        names.update(entry[-1].lower() for entry in board)
+    names.update(entry[-1].lower() for entry in EIGHTFOLD_COMPANIES)
+    return frozenset(n.strip() for n in names if len(n.strip()) > 1) - _NOT_TECH_BY_NAME
+
+
+TECH_EMPLOYER_NAMES = _tech_employer_names()

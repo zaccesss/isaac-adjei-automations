@@ -27,17 +27,37 @@ def _location(job: dict) -> str:
     return loc
 
 
-def scrape_workable(ctx, slug: str, company_name: str) -> int:
-    """Read one Workable tenant's published jobs and keep the UK student tech roles."""
-    url = f"https://apply.workable.com/api/v1/widget/accounts/{slug}"
-    count = 0
-    try:
+# the widget endpoint allows only a handful of requests a minute from one address and answers the rest
+# with 429. A limited tenant is tried once more after a pause and tenants are spaced out, so the ones
+# late in the list are read on the same night instead of being skipped every run.
+RETRY_AFTER_SECONDS = 20
+TENANT_GAP_SECONDS = 2.5
+
+
+def _get(url: str):
+    resp = SESSION.get(
+        url,
+        params={"details": "false"},
+        headers={**HEADERS, "Accept": "application/json"},
+        timeout=15,
+    )
+    if resp.status_code == 429:
+        time.sleep(RETRY_AFTER_SECONDS)
         resp = SESSION.get(
             url,
             params={"details": "false"},
             headers={**HEADERS, "Accept": "application/json"},
             timeout=15,
         )
+    return resp
+
+
+def scrape_workable(ctx, slug: str, company_name: str) -> int:
+    """Read one Workable tenant's published jobs and keep the UK student tech roles."""
+    url = f"https://apply.workable.com/api/v1/widget/accounts/{slug}"
+    count = 0
+    try:
+        resp = _get(url)
         if resp.status_code != 200:
             print(f"  Workable {company_name}: HTTP {resp.status_code}")
             return 0
@@ -56,7 +76,8 @@ def scrape_workable(ctx, slug: str, company_name: str) -> int:
                 if insert_job(ctx, {
                     "company":  company_name,
                     "role":     title,
-                    "type":     resolve_type(title),
+                    "type":     resolve_type(title, dept_names=depts),
+                    "dept_names": depts,
                     "url":      job_url,
                     "location": location,
                     "source":   "Workable",
@@ -68,7 +89,8 @@ def scrape_workable(ctx, slug: str, company_name: str) -> int:
             if insert_job(ctx, {
                 "company":  company_name,
                 "role":     title,
-                "type":     resolve_type(title),
+                "type":     resolve_type(title, dept_names=depts),
+                "dept_names": depts,
                 "url":      job_url,
                 "location": location,
                 "source":   "Workable",
@@ -97,6 +119,6 @@ def run(ctx) -> int:
             print("  [budget] skipping remaining Workable companies")
             break
         total += scrape_workable(ctx, slug, name)
-        time.sleep(0.3)
+        time.sleep(TENANT_GAP_SECONDS)
     record_stat(ctx, "Workable", total)
     return total

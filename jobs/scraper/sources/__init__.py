@@ -40,15 +40,19 @@ from . import (
     milkround,
     oracle_ce,
     personio,
+    pinpoint,
     prospects,
     ratemyplacement,
     recruitee,
     reed,
     remotive,
     smartrecruiters,
+    step,
     studentjob,
     targetjobs,
+    teamtailor,
     trackr,
+    ukesf,
     workable,
     workday,
     wordpress_jobs,
@@ -94,4 +98,13 @@ SOURCES = [
     ("BambooHR", "api", True, bamboohr.run),
     ("Eightfold PCSX", "api", True, eightfold_pcsx.run),
     ("WordPress careers", "api", True, wordpress_jobs.run),
+    # added December 2026: two more hiring systems with a keyless public feed, for the
+    # mid-size UK hardware employers and the public-sector technology consultancies
+    ("Teamtailor", "api", True, teamtailor.run),
+    ("Pinpoint", "api", True, pinpoint.run),
+    # also December 2026: two listings that need no login and whose robots files allow reading.
+    # Step carries placements at small and medium UK firms and UKESF the electronics
+    # scholarship placements; both are capped and guarded as newer sources.
+    ("Step", "api", True, step.run),
+    ("UKESF", "api", True, ukesf.run),
 ]

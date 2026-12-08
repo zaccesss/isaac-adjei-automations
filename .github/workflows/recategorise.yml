@@ -1,15 +1,16 @@
-# one-off backfill that re-categorises existing scraped applications with the AI. Manual trigger only.
-# defaults to a dry run (preview, no DB writes) - untick dry_run to actually apply the changes.
+# nightly mop-up that re-categorises scraped applications still in the "Software Engineering" catch-all
+# with the AI. It never reads or writes a row that has been verified (verified_at set).
+# two ways in. A dispatch runs at once whatever the hour and is a dry run (preview, no DB writes) unless
+# dry_run is unticked or sent as false. The cron below is the backup and always applies for real.
 
 name: Re-categorise jobs
 
 on:
   schedule:
-    # nightly mop-up on fresh Groq quota at 06:00 Europe/London: re-categorises any "Software
-    # Engineering" catch-all rows. Two UTC crons (05:00 and 06:00) cover BST and GMT; a gate step runs
-    # it only at 06:xx UK. Idempotent, so it changes nothing once everything is already sorted. A
-    # scheduled run applies for real (dry-run only defaults on for the manual trigger).
-    - cron: "11,41 6 * * *" # backup pair at 06:11/06:41 UTC: inside the 06:00-09:00 UK window in GMT and BST; idempotent
+    # backup pair at 06:11 and 06:41 UTC, which is 06:11/06:41 UK in winter and 07:11/07:41 UK in
+    # summer. The gate step lets a scheduled run through only between 06:00 and 09:59 UK, so both
+    # land inside it all year. Idempotent: it changes nothing once everything is already sorted.
+    - cron: "11,41 6 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -61,6 +62,13 @@ jobs:
         # secrets are scoped to this step so the setup actions never see them.
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          OUTSIDE_SOURCES: ${{ secrets.OUTSIDE_SOURCES }}
+          # where links in a message point and where its brand images load from: repository variables, not secrets
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+          DISCORD_BRAND_BASE: ${{ vars.DISCORD_BRAND_BASE }}
+          DISCORD_BRAND_BANNER: ${{ vars.DISCORD_BRAND_BANNER }}
+          DISCORD_CARD_FORM: ${{ vars.DISCORD_CARD_FORM }}
+          EMAIL_BRAND_BASE: ${{ vars.EMAIL_BRAND_BASE }}
           DISCORD_WEBHOOK_ERRORS: ${{ secrets.DISCORD_WEBHOOK_ERRORS }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

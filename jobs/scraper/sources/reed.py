@@ -61,6 +61,18 @@ def scrape_reed(ctx) -> int:
          "locationName": "United Kingdom"},
         {"keywords": "embedded internship",
          "locationName": "London", "distanceFromLocation": 20},
+        # accessibility passes, added December 2026: these roles seldom carry an engineering
+        # title, so the engineering searches above never reach them.
+        {"keywords": "accessibility internship",
+         "locationName": "United Kingdom"},
+        {"keywords": "digital accessibility placement",
+         "locationName": "United Kingdom"},
+        {"keywords": "assistive technology",
+         "locationName": "United Kingdom", "graduate": "true"},
+        {"keywords": "digital accessibility",
+         "locationName": "United Kingdom", "graduate": "true"},
+        {"keywords": "inclusive design internship",
+         "locationName": "United Kingdom"},
     ]
 
     count = 0

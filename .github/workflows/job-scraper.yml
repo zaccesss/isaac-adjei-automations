@@ -59,7 +59,14 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/jobs
           SCRAPER_MODE: api
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          OUTSIDE_SOURCES: ${{ secrets.OUTSIDE_SOURCES }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # where links in a message point and where its brand images load from: repository variables, not secrets
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+          DISCORD_BRAND_BASE: ${{ vars.DISCORD_BRAND_BASE }}
+          DISCORD_BRAND_BANNER: ${{ vars.DISCORD_BRAND_BANNER }}
+          DISCORD_CARD_FORM: ${{ vars.DISCORD_CARD_FORM }}
+          EMAIL_BRAND_BASE: ${{ vars.EMAIL_BRAND_BASE }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_JOBS }}
           REED_API_KEY: ${{ secrets.REED_API_KEY }}
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
@@ -129,7 +136,14 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/jobs
           SCRAPER_MODE: browser
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          OUTSIDE_SOURCES: ${{ secrets.OUTSIDE_SOURCES }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # where links in a message point and where its brand images load from: repository variables, not secrets
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+          DISCORD_BRAND_BASE: ${{ vars.DISCORD_BRAND_BASE }}
+          DISCORD_BRAND_BANNER: ${{ vars.DISCORD_BRAND_BANNER }}
+          DISCORD_CARD_FORM: ${{ vars.DISCORD_CARD_FORM }}
+          EMAIL_BRAND_BASE: ${{ vars.EMAIL_BRAND_BASE }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_JOBS }}
           SCRAPER_AI_TEST: ${{ github.event.inputs.ai_test }}
         run: python -m scraper

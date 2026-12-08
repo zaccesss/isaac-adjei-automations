@@ -22,9 +22,10 @@ environment, so the repository can stay public without carrying anything sensiti
 
 - One workflow per job, named for what it does; the workflow is a thin wrapper and the logic lives in the script.
 - Scripts are configured entirely through the environment; nothing configurable is committed.
+- Every Discord message and email is built from one shared card and one email layout, so they read the same way; see [Messages](scripts/README.md#messages).
 - Time-of-day jobs hold a fixed UK wall-clock time year-round: each fires across a morning window, gates to its target UK hour and claims the day so it acts once; see the [workflows README](.github/workflows/README.md#uk-time-and-the-windowed-schedule).
 - Every scheduled job pings [Healthchecks.io](https://healthchecks.io) on start, success and fail, so a job that stops running or fails alerts instead of failing silently; see [Monitoring](.github/workflows/README.md#monitoring).
-- A gitleaks scan runs on every push and pull request.
+- A gitleaks scan runs on every push and pull request. CI compiles the Python and runs the tests in [`tests`](tests) on the same events.
 - Dependabot keeps the action versions and the Python dependencies current, checking on the first day of each month at 18:00 UK time.
 
 ## Licence

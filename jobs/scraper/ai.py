@@ -4,7 +4,7 @@ import re
 import time
 import json
 import requests
-from .filters import detect_category
+from .filters import CATEGORIES, detect_category
 from . import config
 
 # ─── AI FIELD EXTRACTION (Groq -> Gemini -> OpenRouter, optional) ────────────
@@ -18,12 +18,20 @@ from . import config
 # fallback. The whole step is skipped when none of the three keys is set.
 
 
-# the exact category tabs the dashboard groups by - the model must pick one of these or null.
-AI_CATEGORIES = {
-    "Accessibility", "AI and Machine Learning", "Cyber Security", "Data Science", "DevOps and Infrastructure",
-    "Embedded", "FAANG+", "Hardware", "IT", "Quant Developer", "Software Engineering",
-    "Startups", "Tech Consulting",
-}
+# the exact category tabs the dashboard groups by - the model must pick one of these or null. The names
+# come from filters.CATEGORIES, the list detect_category also answers from, so the two cannot drift.
+AI_CATEGORIES = set(CATEGORIES)
+# the same names as a JSON list for the prompts, in the dashboard's order
+CATEGORY_PROMPT_LIST = "[" + ",".join(f'"{name}"' for name in CATEGORIES) + "]"
+# what each tab means, shared with the re-categorise script so both prompts describe the tabs alike
+CATEGORY_GUIDE = (
+    "Accessibility for accessibility, assistive technology or inclusive design roles, Embedded for "
+    "firmware/FPGA/RTOS/robotics, Hardware for circuit/electronics/PCB/chip design, Quant Developer for "
+    "trading or quant roles, Other Engineering for mechanical, civil, aerospace, chemical, energy or "
+    "manufacturing engineering with no computing or electronics work, Startups only when the advert "
+    "itself says the employer is an early-stage start-up and no narrower tab fits, FAANG+ only for "
+    "Google/Meta/Amazon/Apple/Microsoft/Netflix/OpenAI/Anthropic/DeepMind"
+)
 _AI_WORK_MODES = {
     "remote": "Remote", "hybrid": "Hybrid", "on-site": "On-site",
     "on site": "On-site", "onsite": "On-site", "in-office": "On-site", "in office": "On-site",
@@ -82,16 +90,12 @@ def _build_ai_prompt(snippet: str, title: str, company: str) -> str:
     return (
         "From the job advert below, extract these facts and reply with a JSON object using exactly "
         "these keys. Use null whenever the advert does not state a value - never guess.\n"
-        '{"category": one of ["Accessibility","AI and Machine Learning","Cyber Security","Data Science",'
-        '"DevOps and Infrastructure","Embedded","FAANG+","Hardware","IT","Quant Developer",'
-        '"Software Engineering","Startups","Tech Consulting"], '
+        f'{{"category": one of {CATEGORY_PROMPT_LIST}, '
         '"sponsors_visa": true|false|null, "salary": string|null, '
         '"work_mode": "Remote"|"Hybrid"|"On-site"|null, "deadline": "YYYY-MM-DD"|null, '
         '"opening_date": "YYYY-MM-DD"|null, "cv_required": true|false|null, '
         '"cover_letter_required": true|false|null}\n'
-        "category is the single best-fit tab: Accessibility for accessibility, assistive technology or inclusive design roles, Embedded for firmware/FPGA/RTOS/robotics, Hardware for "
-        "circuit/electronics/chip design, Quant Developer for trading or quant roles, FAANG+ only "
-        "for Google/Meta/Amazon/Apple/Microsoft/Netflix/OpenAI/Anthropic/DeepMind. sponsors_visa is "
+        f"category is the single best-fit tab: {CATEGORY_GUIDE}. sponsors_visa is "
         "true only if it explicitly offers visa sponsorship, false only if it explicitly rules it "
         "out. salary is the stated pay verbatim. deadline is the closing date and opening_date is when "
         "applications open. cv_required is true only if a CV or resume is explicitly required, "
@@ -100,17 +104,23 @@ def _build_ai_prompt(snippet: str, title: str, company: str) -> str:
     )
 
 
+# ═══ MODEL LIST ═════════════════════════════════════════════════════════════
+# every model id this job calls lives between this marker and END MODEL LIST, so a refresh of the ids
+# is one edit in one place: _GROQ_MODELS, _OPENROUTER_MODELS and _GEMINI_MODEL below. The ids are
+# supplied from the dashboard's own model review; change them here only.
 # free-tier model ids per provider, most-capable first, verified live against each provider's own
 # catalog. Several per provider (not just one) so a single model being rate-limited or temporarily
 # pulled from the free tier does not bench the whole provider - GitHub Models is gone entirely
 # (retired 2026-07-30), so that provider is dropped rather than pointed at a dead endpoint.
-_GROQ_MODELS = ("llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b")
+_GROQ_MODELS = ("openai/gpt-oss-120b", "openai/gpt-oss-20b")
 _OPENROUTER_MODELS = (
     "nvidia/nemotron-3-ultra-550b-a55b:free",
-    "inclusionai/ling-3.0-flash:free",
-    "poolside/laguna-s-2.1:free",
-    "poolside/laguna-xs-2.1:free",
+    "google/gemma-4-31b-it:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3.5-lightning:free",
 )
+_GEMINI_MODEL = "gemini-3.8-flash"
+# ═══ END MODEL LIST ═════════════════════════════════════════════════════════
 
 
 def _try_chat_models(url: str, headers: dict, models: tuple, prompt: str, timeout: int):
@@ -156,7 +166,7 @@ def _call_gemini(prompt: str):
     if not config.GOOGLE_AI_API_KEY:
         return None
     resp = requests.post(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent",
+        f"https://generativelanguage.googleapis.com/v1beta/models/{_GEMINI_MODEL}:generateContent",
         # the key travels in a header so an exception's URL text can never carry it.
         headers={"x-goog-api-key": config.GOOGLE_AI_API_KEY},
         json={
