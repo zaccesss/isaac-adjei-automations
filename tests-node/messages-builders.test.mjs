@@ -116,7 +116,9 @@ test("with DASHBOARD_URL set every card links to its page", () => {
   process.env.DASHBOARD_URL = "https://dash.example/dashboard"
   for (const [name, c] of Object.entries(everyCard())) {
     const open = card(c).fields.find((f) => f.name === "Open")
-    assert.ok(open && open.value.includes("https://dash.example/dashboard/"), name)
+    // every link is parsed and its origin and path compared, so a look-alike address cannot pass
+    const links = [...(open?.value ?? "").matchAll(/\((https?:[^)\s]+)\)/g)].map((m) => new URL(m[1]))
+    assert.ok(links.some((u) => u.origin === "https://dash.example" && u.pathname.startsWith("/dashboard/")), name)
   }
 })
 

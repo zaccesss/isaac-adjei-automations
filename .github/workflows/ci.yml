@@ -49,4 +49,4 @@ jobs:
 
       - name: Run the Node tests
         # the message and email builders are tested with made-up data and no network
-        run: node --test tests-node/
+        run: node --test "tests-node/*.test.mjs"
