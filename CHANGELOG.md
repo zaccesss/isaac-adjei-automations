@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-08
+
 ### Added
 
 - One shared card for every Discord message, in Node and Python. Each card has a header with the title, the area and a tone word, one line saying what happened, one compact row of figures, short sections of one item to a row that fold a long list into "and N more" and link buttons. It is sent as Discord's layout components, with an embed as the fallback when Discord refuses them or `DISCORD_CARD_FORM=embed` is set.
