@@ -48,6 +48,8 @@ def test_dry_run_defaults_off():
 
 def test_a_linked_row_heals_the_urlless_original_instead_of_duplicating(monkeypatch):
     monkeypatch.setattr(config, "DRY_RUN", True)
+    # the made-up page does not exist, so the real site must not be asked about it
+    monkeypatch.setitem(insert_job.__globals__, "is_url_alive", lambda url: True)
     ctx = RunContext.bare()
 
     # the url-less original was inserted in an earlier run.
