@@ -38,7 +38,7 @@ is what the workflow file holds).
 | [vitafolio-jobs](vitafolio-jobs.yml) | after each Job Scraper run | after each Job Scraper run | [`push-vitafolio-jobs.py`](../../scripts/push-vitafolio-jobs.py) | Sends the fresh UK roles from employers' own hiring systems (Greenhouse, Lever, Ashby, Recruitee and Personio) to Vitafolio's Jobs page, with each advert for its CV check |
 | [job-scraper](job-scraper.yml) | 03:00 | none, dispatch only | [`jobs/scraper/`](../../jobs/scraper/) (`python -m scraper`) | A daily data sync |
 
-[sync-forks](sync-forks.yml) runs on GitHub's own cron only, every six hours at :47 past the hour (UTC), matching the bot account's fork sync, since nothing depends on its exact time. It fast-forwards the main branch of every fork on my account to its upstream and leaves any fork whose main has commits of its own alone.
+[sync-forks](sync-forks.yml) runs only by hand, from **Run workflow**. Its timer (every six hours at :47 past the hour, UTC) has been paused since 16 December 2026 and a note in the file says how to turn it back on. It fast-forwards the main branch of every fork on my account to its upstream and leaves any fork whose main has commits of its own alone.
 
 [backfill-control-history](backfill-control-history.yml) is not scheduled - `workflow_dispatch` only, run by hand to deepen `control_job_runs`/`control_check_snapshots` past what the regular 15-minute sync ever sees on its own.
 
