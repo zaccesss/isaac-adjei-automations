@@ -7,8 +7,10 @@
 name: Sync forks
 
 on:
-  schedule:
-    - cron: "47 */6 * * *" # every six hours, like the bot's forks; a skipped run is caught up by the next one
+  # paused on 16 December 2026, since every sync lifts the forks to the top of the repository list.
+  # To turn the timer back on, remove the # from the two lines below. Run workflow still works
+  # schedule:
+  #   - cron: "47 */6 * * *" # every six hours, like the bot's forks; a skipped run is caught up by the next one
   workflow_dispatch:
 
 permissions:
