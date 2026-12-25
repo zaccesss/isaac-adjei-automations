@@ -41,6 +41,7 @@ function everyCard() {
     routinePm: M.routineCard({ slot: "pm", habits: [{ name: EVIL, done: false }], streaks: [{ name: EVIL, done: false }] }),
     streaks: M.streakCard({ slot: "pm", dateLabel: "Tuesday 8 December", pending: [streak], done: [streak] }),
     streaksDone: M.streakCard({ slot: "am", dateLabel: "Tuesday 8 December", pending: [], done: [streak] }),
+    siteCheckLate: M.siteCheckLateCard({ last: Date.parse("2026-12-20T09:00:00Z"), hours: 95 }),
     vault: M.vaultCard({ expiring: [{ name: EVIL, type: EVIL, expiresOn: "2026-12-01", daysLeft: -7 }, { name: EVIL, type: "card", expiresOn: "12/26", daysLeft: 20 }] }),
     reminder: M.reminderCard({ kind: "meeting", title: EVIL, event_at: "2026-12-09T10:30:00Z", location: EVIL, notes: EVIL.repeat(100) }, Date.parse("2026-12-08T08:00:00Z")),
     medication: M.medicationCard({ name: EVIL, label: EVIL, dose: EVIL, notes: EVIL }, "08:00"),

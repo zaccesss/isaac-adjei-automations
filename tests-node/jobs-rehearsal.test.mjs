@@ -178,3 +178,67 @@ test("a crashed job reports to #errors with a card and exits non-zero", async ()
   // the trace sits in a code block of its own under the header
   assert.ok(parts.text.some((t) => t.startsWith("**Error**\n```\n") && t.endsWith("\n```")))
 })
+
+const SPOTIFY = { script: "spotify-history.mjs", env: { SPOTIFY_CLIENT_ID: "id", SPOTIFY_CLIENT_SECRET: "made-up", SPOTIFY_REFRESH_TOKEN: "own" } }
+const asked = (r) => r.posts.filter((p) => p.to === "spotify").map((p) => p.token)
+const stored = JSON.stringify({ spotify_tokens: { refresh_token: "dashboard", authorised_at: "2026-12-24T10:00:00Z" } })
+
+test("the play history reads with the dashboard's sign-in first", async () => {
+  const r = await run(SPOTIFY, { FAKE_CONFIG: stored })
+  assert.equal(r.code, 0, r.stderr)
+  assert.deepEqual(asked(r), ["dashboard"])
+  assert.equal(r.posts.find((p) => p.table === "listening_history").body[0].track_name, "Sample Song")
+})
+
+test("the play history falls back to its own sign-in and never prints either", async () => {
+  const ended = await run(SPOTIFY, { FAKE_CONFIG: stored, FAKE_REFUSED: "dashboard" })
+  assert.equal(ended.code, 0, ended.stderr)
+  assert.equal(asked(ended).at(-1), "own")
+  assert.ok(ended.posts.some((p) => p.table === "listening_history"))
+  assert.match(ended.stdout, /The stored sign-in was refused: token 400/)
+  assert.ok(!`${ended.stdout}${ended.stderr}`.includes("dashboard"))
+  const none = await run(SPOTIFY)
+  assert.equal(none.code, 0, none.stderr)
+  assert.deepEqual(asked(none), ["own"])
+})
+
+test("a renewed token is kept with the day it was approved", async () => {
+  const r = await run(SPOTIFY, { FAKE_CONFIG: stored, FAKE_NEW_TOKEN: "newer" })
+  assert.equal(r.code, 0, r.stderr)
+  const saved = r.posts.find((p) => p.table === "config")
+  assert.deepEqual(saved?.body, { value: { refresh_token: "newer", authorised_at: "2026-12-24T10:00:00Z" } })
+  // a sign-in made meanwhile has another day so this one cannot write over it and no token travels in an address
+  assert.match(decodeURIComponent(saved.query), /value->>authorised_at=eq\.2026-12-24T10:00:00Z/)
+  assert.ok(!saved.query.includes("dashboard"))
+})
+
+test("a renewed token that cannot be saved does not cost the run its plays", async () => {
+  const r = await run(SPOTIFY, { FAKE_CONFIG: stored, FAKE_NEW_TOKEN: "newer", FAKE_CONFIG_LOCKED: "1" })
+  assert.equal(r.code, 0, r.stderr)
+  assert.deepEqual(asked(r), ["dashboard"])
+  assert.ok(r.posts.some((p) => p.table === "listening_history"))
+  assert.match(r.stderr, /could not be saved: answered 500/)
+})
+
+test("the play history fails out loud when both sign-ins have ended", async () => {
+  const r = await run(SPOTIFY, { FAKE_CONFIG: stored, FAKE_REFUSED: "dashboard,own", DISCORD_WEBHOOK_ERRORS: hook("errors") })
+  assert.equal(r.code, 1)
+  assert.ok(r.posts.some((p) => p.to === "discord" && p.hook === "errors"))
+})
+
+test("a dashboard check that stopped is reported once and one that is late by an hour or has never run is not", async () => {
+  const job = JOBS.find((j) => j.script === "vault-expiry-check.mjs")
+  const at = (hours) => JSON.stringify({ last_site_check: { at: new Date(Date.now() - hours * 3_600_000).toISOString(), status: "success" } })
+  const errors = (r) => r.posts.filter((p) => p.to === "discord" && p.hook === "errors")
+  const env = { DISCORD_WEBHOOK_ERRORS: hook("errors") }
+  const late = await run(job, { ...env, FAKE_CONFIG: at(50) })
+  assert.equal(late.code, 0, late.stderr)
+  assert.equal(errors(late).length, 1)
+  assertCard(errors(late)[0], "late check")
+  // the expiry alert still goes out
+  assert.ok(late.posts.some((p) => p.hook === "vault"))
+  // it runs where the vault alert is switched off too
+  assert.equal(errors(await run(job, { ...env, DISCORD_WEBHOOK_VAULT: "", FAKE_CONFIG: at(50) })).length, 1)
+  assert.equal(errors(await run(job, { ...env, FAKE_CONFIG: at(24) })).length, 0)
+  assert.equal(errors(await run(job, env)).length, 0)
+})

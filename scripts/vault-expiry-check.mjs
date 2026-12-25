@@ -1,10 +1,13 @@
 // checks passport, warranty, API key and card expiry dates in the vault and inventory_items tables and
 // posts a Discord alert if anything is due to expire soon. Runs at 08:00 Europe/London (gated in the
 // workflow). Node only, no deps.
+//
+// it also watches the watcher: the dashboard checks its own jobs at 09:00 and leaves a stamp. A stamp older than 30 hours
+// means that check has stopped, which nothing on the dashboard could report itself
 import { alreadyRanToday } from "./lib/uk-cron.mjs"
 import { guard } from "./lib/report-failure.mjs"
 import { sendCard } from "./lib/discord-format.mjs"
-import { vaultCard } from "./lib/messages.mjs"
+import { siteCheckLateCard, vaultCard } from "./lib/messages.mjs"
 
 guard("vault-expiry-check")
 
@@ -54,14 +57,38 @@ async function supabaseGet(path) {
   return res.json()
 }
 
+const LATE_HOURS = 30
+
+async function watchSiteCheck() {
+  const webhook = process.env.DISCORD_WEBHOOK_ERRORS
+  const at = (await supabaseGet("config?select=value&key=eq.last_site_check"))?.[0]?.value?.at
+  const last = Date.parse(at ?? "")
+  // no stamp yet means the check has never run there, which is not a fault
+  if (!webhook || Number.isNaN(last)) return
+  const hours = Math.floor((Date.now() - last) / 3_600_000)
+  if (hours <= LATE_HOURS) return
+  console.log(`The dashboard's daily check last ran ${hours} hours ago`)
+  if (await alreadyRanToday("site-check-late")) return
+  const res = await sendCard(webhook, siteCheckLateCard({ last, hours }))
+  if (!res.ok) throw new Error(`Discord refused the late check card: ${res.status}`)
+}
+
 async function main() {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
     console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY")
     process.exit(1)
   }
+  // first, since the rest of this job ends early on a day with nothing to say. A fault here must not cost the expiry alert
+  let watchFault = null
+  await watchSiteCheck().catch((e) => { watchFault = e })
+  await expiryAlert()
+  if (watchFault) throw watchFault
+}
+
+async function expiryAlert() {
   if (!webhookUrl) {
     console.log("DISCORD_WEBHOOK_VAULT not set - skipping (no alert to send)")
-    process.exit(0)
+    return
   }
 
   const expiring = []
@@ -94,7 +121,7 @@ async function main() {
 
   if (expiring.length === 0) {
     console.log("No expiring items found - nothing to send")
-    process.exit(0)
+    return
   }
 
   expiring.sort((a, b) => a.daysLeft - b.daysLeft)
@@ -104,7 +131,7 @@ async function main() {
   // belt-and-braces: a run that GitHub delayed into the target hour cannot double-post (FORCE bypasses).
   if (await alreadyRanToday("vault-expiry")) {
     console.log("Vault expiry alert already sent today - skipping.")
-    process.exit(0)
+    return
   }
 
   const res = await sendCard(webhookUrl, vaultCard({ expiring }))

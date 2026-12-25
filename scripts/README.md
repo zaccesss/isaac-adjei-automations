@@ -15,13 +15,13 @@ which adds pytest.
 | [`daily-coding-summary.mjs`](daily-coding-summary.mjs) | Node | daily-coding-summary | Posts the Discord coding recap for the day that just ended, comparing it to the 30-day average |
 | [`routine.mjs`](routine.mjs) | Node | routine | Reads the day's habits and streaks and posts a morning checklist to Discord |
 | [`send-streak-reminder.mjs`](send-streak-reminder.mjs) | Node | streak-reminder | Posts which active streaks are not yet logged today |
-| [`vault-expiry-check.mjs`](vault-expiry-check.mjs) | Node | vault-expiry-check | Alerts when vault or `inventory_items` entries are near their expiry date |
+| [`vault-expiry-check.mjs`](vault-expiry-check.mjs) | Node | vault-expiry-check | Alerts when vault or `inventory_items` entries are near their expiry date and when the dashboard's own daily check has stopped |
 | [`prune-control-history.mjs`](prune-control-history.mjs) | Node | none (errors go to `#errors`) | Deletes Ops history older than 90 days from `control_job_runs` and `control_check_snapshots`. `DRY_RUN=1` only reports counts |
 | [`daily-alerts.mjs`](daily-alerts.mjs) | Node | none (errors go to `#errors`) | University deadline reminders at 7, 3 and 1 days, open deadlines past their date (daily for a week, then every 14 days) and library return reminders |
 | [`daily-analytics.mjs`](daily-analytics.mjs) | Node | daily-analytics | Posts a per-page analytics summary (Applications, Posts, Fitness, Music) to each dashboard analytics channel for the day that just ended |
 | [`medication-reminders.mjs`](medication-reminders.mjs) | Node | reminders (shared with reminders.mjs) | Sends due medication reminders to Discord, email or SMS, de-duplicated against a dose log |
 | [`reminders.mjs`](reminders.mjs) | Node | reminders | Sends one-off appointment and meeting reminders at their lead times, each stamped so none repeats |
-| [`spotify-history.mjs`](spotify-history.mjs) | Node | spotify-history | Records recent Spotify plays into `listening_history` for the listening analytics |
+| [`spotify-history.mjs`](spotify-history.mjs) | Node | spotify-history | Records recent Spotify plays into `listening_history` for the listening analytics. Reads with the dashboard's sign-in first |
 | [`presence-sample.mjs`](presence-sample.mjs) | Node | presence-sample | Records Discord presence from Lanyard into `presence_samples` and `presence_sessions` for the Presence analytics |
 | [`github-contributions-sync.mjs`](github-contributions-sync.mjs) | Node | github-contributions-sync | Tops up the current year's row in `github_contributions_days`/`_years` between the portfolio's own once-daily sync |
 | [`control-status-sync.mjs`](control-status-sync.mjs) | Node | control-status-sync | Snapshots every dispatchable job's GitHub Actions runs and every Healthchecks check's status into the portfolio's `control_job_runs`/`control_check_snapshots` tables, so `/dashboard/ops` can chart real history |
@@ -90,11 +90,11 @@ service-role key bypasses RLS). The secrets each script additionally needs:
 | `daily-coding-summary.mjs` | `DISCORD_WEBHOOK_CODING` |
 | `routine.mjs` | `DISCORD_WEBHOOK_ROUTINE` |
 | `send-streak-reminder.mjs` | `DISCORD_WEBHOOK_STREAKS` |
-| `vault-expiry-check.mjs` | `DISCORD_WEBHOOK_VAULT` |
+| `vault-expiry-check.mjs` | `DISCORD_WEBHOOK_VAULT` (`DISCORD_WEBHOOK_ERRORS` for the daily check) |
 | `daily-alerts.mjs` | `DISCORD_WEBHOOK_DEADLINES`, `DISCORD_WEBHOOK_LIBRARY` (each optional) |
 | `daily-analytics.mjs` | `DISCORD_WEBHOOK_APPLICATIONS`, `DISCORD_WEBHOOK_POSTS`, `DISCORD_WEBHOOK_FITNESS`, `DISCORD_WEBHOOK_MUSIC` (each optional; a channel is skipped if its webhook is unset) |
 | `medication-reminders.mjs`, `reminders.mjs` | `DISCORD_WEBHOOK_REMINDERS`, `RESEND_API_KEY` (mail goes from automation@isaacadjei.me, as Reminders or Medication Reminder) and `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM_NUMBER` for SMS |
-| `spotify-history.mjs` | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN` |
+| `spotify-history.mjs` | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`. `SPOTIFY_REFRESH_TOKEN` is the fallback sign-in |
 | `presence-sample.mjs` | `DISCORD_USER_ID` |
 | `github-contributions-sync.mjs` | `GH_PAT` |
 | `control-status-sync.mjs` | `GH_PAT`, `CRON_SECRET`, `PORTFOLIO_URL` (optional, defaults to isaacadjei.me), `HEALTHCHECKS_API_KEY`, `HEALTHCHECKS_FLEET_API_KEY`, `HEALTHCHECKS_PORTFOLIO_API_KEY` |

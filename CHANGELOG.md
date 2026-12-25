@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Vault expiry check: it also reports to the errors channel when the dashboard's own daily check has not run for 30 hours.
+
+### Changed
+
+- Spotify history: it reads with the sign-in kept by the dashboard and falls back to its own secret. Spotify ends a sign-in six months after it was approved, which used to need the secret replaced by hand.
+
 ## [0.6.1] - 2026-12-08
 
 ### Changed
