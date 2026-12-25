@@ -17,8 +17,8 @@ if (!SUPABASE_URL || !SERVICE_KEY) {
   console.error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.")
   process.exit(1)
 }
-if (!CID || !SEC || !RT) {
-  console.log("Spotify credentials not set (SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN) - skipping.")
+if (!CID || !SEC) {
+  console.log("Spotify credentials not set (SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET) - skipping.")
   process.exit(0)
 }
 
@@ -37,7 +37,57 @@ async function retry(fn, attempts = 3) {
   throw lastErr
 }
 
+const dbHeaders = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" }
+
+// the sign-in started from the dashboard's Settings page. Spotify ends every sign-in six months after it was approved and
+// the dashboard renews this one, which is why it is tried before the job's own secret. Null when there is none or it cannot be read
+async function storedSignIn() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/config?select=value&key=eq.spotify_tokens`, { headers: dbHeaders })
+    if (!res.ok) throw new Error(`answered ${res.status}`)
+    const value = (await res.json())[0]?.value
+    return value?.refresh_token ? value : null
+  } catch (e) {
+    console.log(`The stored sign-in could not be read: ${e.message}`)
+    return null
+  }
+}
+
+// Spotify may hand back a new refresh token and stop taking the old one. The new one is kept unless a newer sign-in was made
+// on the dashboard meanwhile, which the day it was approved tells apart
+async function keepNewToken(stored, refreshToken) {
+  const same = `value->>authorised_at=eq.${encodeURIComponent(stored.authorised_at ?? "")}`
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/config?key=eq.spotify_tokens&${same}`, {
+    method: "PATCH",
+    headers: dbHeaders,
+    body: JSON.stringify({ value: { ...stored, refresh_token: refreshToken } }),
+  })
+  if (!res.ok) throw new Error(`answered ${res.status}`)
+}
+
 async function accessToken() {
+  const stored = await storedSignIn()
+  const tries = [["stored", stored?.refresh_token], ["secret", RT]].filter(([, token]) => token)
+  if (!tries.length) throw new Error("no Spotify sign-in: start one from Settings on the dashboard")
+  let lastErr
+  for (const [name, refresh] of tries) {
+    try {
+      const reply = await askForToken(refresh)
+      if (name === "stored" && reply.refresh_token && reply.refresh_token !== refresh) {
+        // this run has what it needs either way
+        await retry(() => keepNewToken(stored, reply.refresh_token)).catch((e) => console.error(`The renewed sign-in could not be saved: ${e.message}`))
+      }
+      return reply.access_token
+    } catch (e) {
+      // the run log is public: it names which sign-in was refused and why and never the token
+      console.log(`The ${name} sign-in was refused: ${e.message}`)
+      lastErr = e
+    }
+  }
+  throw lastErr
+}
+
+async function askForToken(refresh) {
   return retry(async () => {
     const res = await fetch("https://accounts.spotify.com/api/token", {
       method: "POST",
@@ -45,10 +95,12 @@ async function accessToken() {
         "Content-Type": "application/x-www-form-urlencoded",
         Authorization: `Basic ${Buffer.from(`${CID}:${SEC}`).toString("base64")}`,
       },
-      body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: RT }),
+      body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: refresh }),
     })
     if (!res.ok) throw new Error(`token ${res.status} ${await res.text()}`)
-    return (await res.json()).access_token
+    const reply = await res.json()
+    if (!reply.access_token) throw new Error("token 200 without a token in it")
+    return reply
   })
 }
 

@@ -378,6 +378,19 @@ export function vaultCard({ expiring }) {
   }
 }
 
+// the dashboard's own daily check has not reported in
+export function siteCheckLateCard({ last, hours }) {
+  return {
+    title: "The dashboard's daily check has stopped",
+    url: dashboardLink(PAGES.ops),
+    summary: `It last ran ${days(Math.floor(hours / 24))} ago. Until it runs again nothing says when one of the site's own jobs stops.`,
+    tone: "bad",
+    sections: [{ name: "What to look at", lines: [row("Last run", `<t:${Math.floor(last / 1000)}:f>`), row("Look at", "The 09:00 vault-expiry-check cron on Vercel and its log")] }],
+    links: [page("Ops", "ops"), home()],
+    area: "Automations",
+  }
+}
+
 // ── reminders ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const KIND_LABEL = Object.freeze({ appointment: "Appointment", meeting: "Meeting", deadline: "Deadline", other: "Reminder" })

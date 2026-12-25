@@ -3,6 +3,9 @@
 // a file instead of being sent. Any address it does not know throws, which proves the job calls nothing else.
 //
 // FAKE_LOG            the file each recorded post is added to, one JSON object per line
+// FAKE_CONFIG         optional JSON object of config rows by key, such as a stored sign-in or a job's last run
+// FAKE_CONFIG_LOCKED  optional, makes every change to the config table fail
+// FAKE_REFUSED        optional comma-separated refresh tokens Spotify answers with invalid_grant
 // FAKE_DISCORD_STATUS optional comma-separated statuses the webhook answers with in turn (the last one repeats),
 //                     for rehearsing a rate limit or a refusal
 import { appendFileSync } from "node:fs"
@@ -42,6 +45,9 @@ const ROWS = {
 const record = (entry) => appendFileSync(process.env.FAKE_LOG, `${JSON.stringify(entry)}\n`)
 const reply = (status, body, headers = {}) => new Response(status === 204 ? null : typeof body === "string" ? body : JSON.stringify(body), { status, headers })
 
+const CONFIG = JSON.parse(process.env.FAKE_CONFIG || "{}")
+const refused = (process.env.FAKE_REFUSED || "").split(",").filter(Boolean)
+
 const statuses = (process.env.FAKE_DISCORD_STATUS || "204").split(",").map(Number)
 let discordCalls = 0
 
@@ -62,11 +68,25 @@ globalThis.fetch = async (input, init = {}) => {
   }
   if (url.startsWith(DB)) {
     const table = url.slice(DB.length).split("?")[0]
+    if (method === "GET" && table === "config") {
+      const key = new URL(url).searchParams.get("key")?.replace("eq.", "")
+      return reply(200, key in CONFIG ? [{ value: CONFIG[key] }] : [])
+    }
     if (method === "GET") return reply(200, ROWS[table] ?? [])
-    record({ to: "database", method, table, body: init.body ? JSON.parse(init.body) : null })
+    record({ to: "database", method, table, query: new URL(url).search, body: init.body ? JSON.parse(init.body) : null })
+    if (table === "config" && process.env.FAKE_CONFIG_LOCKED) return reply(500, "")
     // the day's claim answers with the row it made, which means "first run today"
     if (table === "cron_runs" && method === "POST") return reply(200, [{ job: "claimed" }])
+    if (table === "listening_history") return reply(201, JSON.parse(init.body))
     return method === "POST" ? reply(201, "") : reply(204)
+  }
+  if (url === "https://accounts.spotify.com/api/token") {
+    const token = new URLSearchParams(init.body).get("refresh_token")
+    record({ to: "spotify", token })
+    return refused.includes(token) ? reply(400, { error: "invalid_grant" }) : reply(200, { access_token: `access-${token}`, ...(process.env.FAKE_NEW_TOKEN ? { refresh_token: process.env.FAKE_NEW_TOKEN } : {}) })
+  }
+  if (url.startsWith("https://api.spotify.com/v1/me/player/recently-played")) {
+    return reply(200, { items: [{ played_at: new Date(now).toISOString(), track: { id: "t1", name: "Sample Song", artists: [{ name: "Example Artist" }], album: { name: "Made-Up Album", images: [] }, duration_ms: 200000 } }] })
   }
   throw new Error(`the rehearsal reached for an address it does not know: ${new URL(url).host}`)
 }
